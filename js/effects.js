@@ -1,10 +1,18 @@
 /* Police Road — Effets et gameplay annexe : fumée, destruction, poussière, billets, transparence des bâtiments */
 let shake=0;const SM=[0,1,2].map(i=>new THREE.MeshBasicMaterial({color:['#cfcfcf','#333','#ff8a00'][i],transparent:true,opacity:i<2?.6:.9,depthWrite:false}));
+/* altitude des engins volants : 9 par défaut, monte au-dessus des toits (empreinte + trajectoire anticipée) */
+function roofH(x,z){const cx=Math.floor(x/T),cz=Math.floor(z/T);return solidC(cx,cz)?Math.ceil(bh(cx,cz)/2)*2:0}
+function flyAlt(e,dt){const la=cl((e.sp||22)*.9,8,40),ux=Math.cos(e.a),uz=Math.sin(e.a);let hh=roofH(e.x,e.z);
+for(const[ox,oz]of[[4,0],[-4,0],[0,4],[0,-4],[3,3],[-3,3],[3,-3],[-3,-3]])hh=Math.max(hh,roofH(e.x+ox,e.z+oz));
+for(let k=1;k<=4;k++)hh=Math.max(hh,roofH(e.x+ux*la*k/4,e.z+uz*la*k/4));
+for(const q of[-.6,.6]){const c=Math.cos(q),s=Math.sin(q),vx=ux*c-uz*s,vz=ux*s+uz*c;hh=Math.max(hh,roofH(e.x+vx*la*.7,e.z+vz*la*.7))}
+if(me&&!me.dead){const dx=me.x-e.x,dz=me.z-e.z,dd=Math.hypot(dx,dz);if(dd>1){const L=Math.min(dd,la);for(let k=1;k<=3;k++)hh=Math.max(hh,roofH(e.x+dx/dd*L*k/3,e.z+dz/dd*L*k/3))}}
+const tg=hh>0?Math.max(9,hh+3.5):9;if(e.alt===undefined)e.alt=tg;const d=tg-e.alt,v=d>0?30:10;e.alt+=cl(d*(d>0?5:1.5),-v,v)*dt}
 function smoke(e,dt){if(e.k==='man'||e.dead||e.sk)return;const f=e.hp/e.mx;if(f>.7)return;e.sm=(e.sm||0)+dt*(.7-f)*55;
-while(e.sm>=1&&F.length<260){e.sm--;const o=PM(sg,SM[f<.4?1:0]),c=Math.cos(e.a),s=Math.sin(e.a);o.position.set(e.x+c*e.l*.3+R()-.5,e.fly?9:1.2,e.z+s*e.l*.3+R()-.5);o.scale.setScalar(.6+(.7-f)*1.5);F.push({o,vx:e.vx*.3+R()-.5,vy:2+R()*2,vz:e.vz*.3+R()-.5,l:1.2,sm:1});
+while(e.sm>=1&&F.length<260){e.sm--;const o=PM(sg,SM[f<.4?1:0]),c=Math.cos(e.a),s=Math.sin(e.a);o.position.set(e.x+c*e.l*.3+R()-.5,e.fly?(e.alt||9):1.2,e.z+s*e.l*.3+R()-.5);o.scale.setScalar(.6+(.7-f)*1.5);F.push({o,vx:e.vx*.3+R()-.5,vy:2+R()*2,vz:e.vz*.3+R()-.5,l:1.2,sm:1});
 if(f<.2&&R()<.5){const q=PM(sg,SM[2]);q.position.copy(o.position);q.scale.setScalar(.5);F.push({o:q,vx:0,vy:3,vz:0,l:.5,sm:1})}}
 if(e.sm>=1)e.sm=0}
-function die(e){e.dead=1;rmE(e);boom(e.x,e.z,e.fly?30:e.of?8:22);if(e.en||e.of)score+=e.pt;
+function die(e){e.dead=1;rmE(e);boom(e.x,e.z,e.fly?30:e.of?8:22,e.fly?e.alt||9:1);if(e.en||e.of)score+=e.pt;
 if(e.bx)blast(e);if(e===me)bigBoom(e)}
 const DM=['#bdb8aa','#c9a86a'].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75,depthWrite:false}));
 function dust(e,dt){if(e.k==='man'||e.fly||e.sk||e.dead||!me)return;const sp=Math.hypot(e.vx,e.vz);if(sp<14||Math.abs(e.x-me.x)>50||Math.abs(e.z-me.z)>50)return;
