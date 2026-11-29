@@ -1,78 +1,78 @@
-# Police Road
+# Copturbo
 
-Jeu de conduite en vue du dessus (clone de *Smashy Road: Wanted 2*), en HTML / CSS / JavaScript et Three.js. Fuis la police, ramasse des billets, débloque de nouvelles voitures.
+Top-down driving game (a clone of *Smashy Road: Wanted 2*), built with HTML / CSS / JavaScript and Three.js. Escape the police, collect bills, unlock new cars.
 
-## Lancer le jeu
+## Running the game
 
-Aucune étape de build : ouvre `index.html` dans un navigateur récent (connexion requise pour charger Three.js et la police depuis un CDN).
+No build step: open `index.html` in a recent browser (an internet connection is required to load Three.js and the font from a CDN).
 
-Pour un serveur local :
+To use a local server:
 
 ```bash
 python3 -m http.server 8000
-# puis http://localhost:8000
+# then http://localhost:8000
 ```
 
-Pour le publier avec GitHub Pages : *Settings → Pages →* branche `main`, dossier `/ (root)`.
+To publish with GitHub Pages: *Settings → Pages →* branch `main`, folder `/ (root)`.
 
-## Contrôles
+## Controls
 
-| Touche | Action |
+| Key | Action |
 |---|---|
-| ↑ / W / Z | Accélérer |
-| ↓ / S | Freiner, marche arrière |
-| ← → / A Q D | Tourner |
-| Espace | Frein à main |
-| E | Sortir du véhicule ; à pied, viser la voiture la plus proche pour la voler |
-| Échap | Pause et paramètres |
+| ↑ / W / Z | Accelerate |
+| ↓ / S | Brake, reverse |
+| ← → / A Q D | Steer |
+| Space | Handbrake |
+| E | Exit the vehicle; on foot, aim at the nearest car to steal it |
+| Esc | Pause and settings |
 
 ## Progression
 
-Le score fait monter le niveau de recherche (jusqu'à 10 étoiles). De nouveaux ennemis apparaissent selon le score :
+Your score raises the wanted level (up to 10 stars). New enemies appear depending on the score:
 
-| Score | Ennemi |
+| Score | Enemy |
 |---|---|
 | 0 | Police |
 | 500 | SWAT |
-| 1000 | Armée (Humvee) |
-| 1350 | Hélicoptères |
+| 1000 | Army (Humvee) |
+| 1350 | Helicopters |
 | 2700 | Tanks |
-| 4050 | Ovnis |
+| 4050 | UFOs |
 
-L'argent, les voitures débloquées et les réglages sont sauvegardés dans le `localStorage` du navigateur (clé `pr`).
+Money, unlocked cars and settings are saved in the browser's `localStorage` (key `pr`).
 
-## Structure du projet
+## Project structure
 
 ```
-index.html          Page et interface (HUD, menus, garage, roue, paramètres)
+index.html          Page and interface (HUD, menus, garage, wheel, settings)
 css/style.css       Styles
-js/                 Code du jeu, un fichier par domaine (voir l'ordre ci-dessous)
+js/                 Game code, one file per domain (see the order below)
 ```
 
-Les fichiers de `js/` sont des scripts classiques qui **partagent la même portée globale**. Ils doivent être chargés dans cet ordre, qui est celui d'`index.html` :
+The files in `js/` are classic scripts that **share the same global scope**. They must be loaded in this order, which is the one used by `index.html`:
 
-| Fichier | Contenu |
+| File | Contents |
 |---|---|
-| `core.js` | Utilitaires, génération du monde (routes, biomes, eau, cellules solides), palette |
-| `data.js` | Véhicules, ennemis, état du joueur, sauvegarde |
-| `renderer.js` | Renderer, scène, caméra, soleil et carte d'ombre |
-| `geometry.js` | Matériaux, géométries, voxels fusionnés |
-| `particles.js` | Particules (InstancedMesh) |
-| `world.js` | Arbres, cellules de ville, chargement selon la zone visible |
-| `models.js` | Piéton animé, carrosseries, hélicos, ovnis |
-| `entities.js` | État global de la partie, création des entités, explosions |
-| `physics.js` | Conduite, collisions, dégâts |
-| `effects.js` | Fumée, destruction, poussière, billets, transparence des bâtiments |
-| `supply.js` | Hélicoptère de ravitaillement, caisses et bonus temporaires |
-| `spawn.js` | Initialisation d'une partie, apparition des civils et des ennemis |
-| `ai-police.js` | IA de la police : visibilité directe, chemin A*, évitement des murs |
-| `ai-traffic.js` | IA des civils : voies, intersections, priorités, dépassements |
-| `game.js` | Boucle de jeu, fin de partie, HUD, rendu |
-| `ui.js` | Transitions d'écran, garage, roue de la chance, paramètres, clavier |
-| `main.js` | Démarrage |
+| `core.js` | Utilities, world generation (roads, biomes, water, solid cells), palette |
+| `data.js` | Vehicles, enemies, player state, save |
+| `renderer.js` | Renderer, scene, camera, sun and shadow map |
+| `geometry.js` | Materials, geometries, merged voxels |
+| `particles.js` | Particles (InstancedMesh) |
+| `world.js` | Trees, city cells, loading based on the visible area |
+| `models.js` | Animated pedestrian, car bodies, helicopters, UFOs |
+| `entities.js` | Global game state, entity creation, explosions |
+| `physics.js` | Driving, collisions, damage |
+| `effects.js` | Smoke, destruction, dust, bills, building transparency |
+| `supply.js` | Supply helicopter, crates and temporary power-ups |
+| `spawn.js` | Game setup, civilian and enemy spawning |
+| `ai-police.js` | Police AI: line of sight, A* path, wall avoidance |
+| `ai-traffic.js` | Civilian AI: lanes, intersections, right of way, overtaking |
+| `game.js` | Game loop, game over, HUD, rendering |
+| `ui.js` | Screen transitions, garage, cars roulette, settings, keyboard |
+| `main.js` | Startup |
 
-## Notes techniques
+## Technical notes
 
-- Three.js r128 est chargé depuis cdnjs ; pas de dépendance npm.
-- Le code est écrit en scripts classiques (pas de modules ES), ce qui permet d'ouvrir `index.html` directement depuis le disque.
-- Le menu principal fait tourner la partie en fond avec la voiture du joueur en pilote automatique (`ai-traffic.js`).
+- Three.js r128 is loaded from cdnjs; no npm dependency.
+- The code is written as classic scripts (no ES modules), so `index.html` can be opened directly from disk.
+- The main menu runs the game in the background with the player's car on autopilot (`ai-traffic.js`).

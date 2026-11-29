@@ -1,4 +1,4 @@
-/* Police Road — Monde : arbres, cellules de ville, chargement/déchargement selon la zone visible */
+/* Copturbo — World: trees, city cells, loading/unloading based on the visible area */
 function trees(L,cx,cz){const n=h(cx,cz,5)<.65?1+Math.floor(h(cx,cz,7)*3):0,arr=[];for(let i=0;i<n;i++){const lx=Math.round((h(cx,cz,10+i)-.5)*(T-6)),lz=Math.round((h(cx,cz,20+i)-.5)*(T-6));
 for(let y=0;y<3;y++)L.push([lx,y+.5,lz,1,1,1,jit('#6b4423',.05)]);
 for(let y=3;y<5;y++)for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)if(y<4||a==0||c==0)L.push([lx+a,y+.5,lz+c,1,1,1,jit('#2f7d32',.12)]);
@@ -14,7 +14,7 @@ const gm=new THREE.Mesh(mkGeo(P,N,C),VM);gm.receiveShadow=true;g.add(gm);
 if(T2.length){const P2=[],N2=[],C2=[];vox(T2,1,P2,N2,C2);const tm=new THREE.Mesh(mkGeo(P2,N2,C2),VM);tm.castShadow=tm.receiveShadow=true;g.add(tm)}
 if(LB.length){const P2=[],N2=[],C2=[];vox(LB,2,P2,N2,C2);const mt=new THREE.MeshLambertMaterial({vertexColors:true}),bm=new THREE.Mesh(mkGeo(P2,N2,C2),mt);bm.castShadow=bm.receiveShadow=true;g.add(bm);g.userData.b={x0:cx*T+1,x1:cx*T+T-1,z0:cz*T+1,z1:cz*T+T-1,H:Math.ceil(bh(cx,cz)/2)*2,mat:mt}}
 g.position.set(cx*T+T/2,0,cz*T+T/2);sc.add(g);return g}
-/* ne charge que les cellules visibles à l'écran (vue iso ou dessus + zoom) */
+/* only loads the cells visible on screen (iso or top view + zoom) */
 function inV(cx,cz,px,pz,ex){const s=1500/S.zm,a=innerWidth/innerHeight,dx=cx*T+T/2-px,dz=cz*T+T/2-pz;
 if(S.view==='top')return Math.abs(dx)<s*a+22+ex&&Math.abs(dz)<s+22+ex;
 const sx=(dx-dz)*.7071,sy=-(dx+dz)*.408;return Math.abs(sx)<s*a+21+ex&&sy>-s-35-ex&&sy<s+17+ex}

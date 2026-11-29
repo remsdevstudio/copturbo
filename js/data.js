@@ -1,17 +1,17 @@
-/* Police Road — Données : véhicules (V), ennemis (TY), état du joueur (S) et sauvegarde localStorage */
+/* Copturbo — Data: vehicles (V), enemies (TY), player state (S) and localStorage save */
 const V={
-sedan:{n:'Berline',sp:30,hp:120,w:2.2,l:4.6,m:1,p:0,r:0},
-citadine:{n:'Citadine',sp:27,hp:80,w:2,l:3.8,m:.8,p:250,r:0,ac:1.15,tn:1.2},
-coupe:{n:'Coupé',sp:34,hp:110,w:2.2,l:4.4,m:1,p:400,r:1,ac:1.1,tn:1.05},
-break:{n:'Break',sp:29,hp:140,w:2.3,l:5,m:1.1,p:500,r:0,ac:.9,tn:.9},
-truck:{n:'Camion',sp:26,hp:300,w:3,l:6.5,m:2.5,p:700,r:1,ac:.8,tn:.75},
+sedan:{n:'Sedan',sp:30,hp:120,w:2.2,l:4.6,m:1,p:0,r:0},
+citadine:{n:'City Car',sp:27,hp:80,w:2,l:3.8,m:.8,p:250,r:0,ac:1.15,tn:1.2},
+coupe:{n:'Coupe',sp:34,hp:110,w:2.2,l:4.4,m:1,p:400,r:1,ac:1.1,tn:1.05},
+break:{n:'Wagon',sp:29,hp:140,w:2.3,l:5,m:1.1,p:500,r:0,ac:.9,tn:.9},
+truck:{n:'Truck',sp:26,hp:300,w:3,l:6.5,m:2.5,p:700,r:1,ac:.8,tn:.75},
 bus:{n:'Bus',sp:24,hp:260,w:2.8,l:8,m:3.5,p:900,r:1,ac:.6,tn:.5},
 suv:{n:'SUV',sp:30,hp:190,w:2.5,l:4.8,m:1.6,p:1000,r:1,ac:.95,tn:.9},
-rallye:{n:'Rallye',sp:36,hp:115,w:2.2,l:4.4,m:.95,p:1200,r:1,ac:1.2,tn:1.15},
+rallye:{n:'Rally',sp:36,hp:115,w:2.2,l:4.4,m:.95,p:1200,r:1,ac:1.2,tn:1.15},
 sport:{n:'Sport',sp:42,hp:100,w:2.2,l:4.6,m:.9,p:1500,r:2,ac:1.3,tn:1.1},
 muscle:{n:'Muscle',sp:38,hp:140,w:2.4,l:4.9,m:1.3,p:1800,r:2,ac:1.3,tn:.8},
-tanker:{n:'Citerne',sp:26,hp:40,w:2.8,l:7.4,m:2.8,p:2200,r:2,ac:.75,tn:.65,bx:1},
-monster:{n:'Monstre',sp:32,hp:500,w:3.4,l:5.6,m:4,p:3500,r:3,ac:.9,tn:.85},
+tanker:{n:'Tanker',sp:26,hp:40,w:2.8,l:7.4,m:2.8,p:2200,r:2,ac:.75,tn:.65,bx:1},
+monster:{n:'Monster',sp:32,hp:500,w:3.4,l:5.6,m:4,p:3500,r:3,ac:.9,tn:.85},
 hyper:{n:'Hypercar',sp:48,hp:70,w:2.2,l:4.6,m:.85,p:6000,r:3,ac:1.45,tn:1.1}};
 for(const k in V)V[k]=Object.assign({ac:1,tn:1},V[k]);
 const VKS=Object.keys(V),pickV=()=>{const w=VKS.map(k=>[6,4,2,1][V[k].r]);let q=R()*w.reduce((a,b)=>a+b);for(let i=0;i<VKS.length;i++){q-=w[i];if(q<=0)return VKS[i]}return VKS[0]};

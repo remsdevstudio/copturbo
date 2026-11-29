@@ -1,10 +1,10 @@
-/* Police Road — Physique : conduite (tenue de route), collisions avec le décor, dégâts, collisions entre véhicules */
+/* Copturbo — Physics: driving (handling), collisions with the scenery, damage, vehicle-to-vehicle collisions */
 function drive(e,thr,s,hb,dt){let c=Math.cos(e.a),sn=Math.sin(e.a),vf=e.vx*c+e.vz*sn;const vl=-e.vx*sn+e.vz*c;
 vf+=thr*e.sp*(e.ac||1)*(thr*vf<0?2.5:.8)*dt;vf=cl(vf,-e.sp*.4,e.sp);vf*=Math.exp(-(thr?.15:.7)*dt);if(hb)vf*=Math.exp(-1.2*dt);
 const wx=vf*c-vl*sn,wz=vf*sn+vl*c,tn=e.tn||1;
-/* TENUE DE ROUTE (tout découle de 'virage' tn) : vitesse limite en virage vc = 23.8*sqrt(tn).
-   r = braquage*vitesse/vc ; au-delà de 1 les pneus décrochent : l'adhérence s'effondre (r^-4), la caisse sur-vire
-   et part en glissade/tête-à-queue. L'adhérence ne revient que progressivement (~0,3 s) => il faut contre-braquer / lever le pied. */
+/* HANDLING (everything derives from 'handling' tn): cornering speed limit vc = 23.8*sqrt(tn).
+   r = steering*speed/vc; above 1 the tires lose grip: traction collapses (r^-4), the body oversteers
+   and goes into a slide/spin. Grip only returns gradually (~0.3 s) => you must counter-steer / lift off the throttle. */
 const r=Math.abs(s)*Math.abs(vf)/(23.8*Math.sqrt(tn)),tg=r>1?cl(Math.pow(r,-4),.04,1):1;if(e.gs===undefined)e.gs=1;e.gs=tg<e.gs?tg:e.gs+(tg-e.gs)*(1-Math.exp(-3*dt));
 e.a+=s*dt*2.6*tn*cl(vf/6,-1,1)*(1+.4*cl(r-1,0,1));c=Math.cos(e.a);sn=Math.sin(e.a);
 const g=20*Math.pow(tn,2.5)*e.gs*(hb?.2:1),f2=wx*c+wz*sn,l2=(-wx*sn+wz*c)*Math.exp(-g*dt);e.vx=f2*c-l2*sn;e.vz=f2*sn+l2*c}

@@ -32,7 +32,7 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #oxb{background:repeating-linear-gradient(90deg,#38bdf8 0 8px,#0284c7 8px 10px)}
 #pv{font-size:0}#pv b{display:inline-block;width:22px;height:22px;margin-right:8px;background:#ef4444;box-shadow:inset -4px -4px #991b1b,0 0 0 3px #000}#pv .x{background:#374151;box-shadow:inset -4px -4px #1f2937,0 0 0 3px #000}
 
-/* ===== Garage : manette de la chance ===== */
+/* ===== Garage: lucky controller ===== */
 :root{--w:min(340px,86vw)}
 #g{justify-content:safe center;overflow-y:auto;gap:16px;padding:16px 0}
 #gm{font-size:16px;color:#ffd60a;text-shadow:2px 2px 0 #000}
@@ -47,7 +47,7 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #col{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;width:min(96vw,860px)}
 .t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:76px;padding:4px;text-align:center;font-size:9px;line-height:1.3;background:#1b1f2e;border:4px solid #555;box-shadow:4px 4px 0 #000;cursor:pointer}
 .t span{font-size:24px}.t.s{background:#2d3a5e;outline:4px solid #fff}.t.lk{opacity:.4;cursor:default}
-/* popup de tirage */
+/* draw popup */
 .pop{position:fixed;inset:0;z-index:20;display:none;background:rgba(5,7,16,.88);overflow-y:auto}.pop.on{display:flex}
 #qc{--rc:#fff;display:flex;flex-direction:column;align-items:center;gap:12px;background:#1b1f2e;padding:22px;margin:auto;max-width:96vw;box-shadow:0 0 0 4px #000,0 0 0 8px var(--rc),12px 12px 0 8px #0008;animation:pi .4s steps(6)}
 #qw{border-color:var(--rc)}
@@ -59,7 +59,7 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 @keyframes sk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @media(max-height:700px){:root{--w:min(280px,80vw)}}
 
-/* ===== Roulette & garage simplifié ===== */
+/* ===== Roulette & simplified garage ===== */
 #gb{width:auto}
 .st span{width:80px}
 .wi{display:block;width:34px;height:34px;border-radius:50%;background:radial-gradient(#ffd60a 0 16%,#000 17% 22%,transparent 23%),repeating-conic-gradient(#c1121f 0 12.5%,#111 0 25%);box-shadow:0 0 0 3px #000}
@@ -71,12 +71,13 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #wb{font-size:22px;height:64px;min-width:200px}
 #wb.no{opacity:.45}#wb.sh{animation:sk .3s steps(4)}
 @media(max-height:700px){#wh{width:min(260px,70vw)}}
-/* ===== Garage : tout tient dans l'écran, sans scroll ===== */
+/* ===== Garage: everything fits on screen, no scrolling ===== */
 #g{--ph:clamp(80px,calc(100vh - 280px),230px);position:fixed;inset:0;justify-content:flex-start;align-items:stretch;overflow:hidden;gap:12px;padding:12px 18px}
 #gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
 #gh .r{flex-wrap:nowrap;gap:12px}
 #gh button{height:46px;min-width:56px;font-size:16px;padding:0 14px}
 #gh .wi{width:26px;height:26px}
+#gw{display:flex;align-items:center;gap:10px;white-space:nowrap}#gw span{font-size:12px}
 #gb{flex:1;min-height:0;display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:20px;width:auto;padding:0;background:none;box-shadow:none}
 #gr{flex:none;align-self:flex-start;width:calc(var(--ph)*1.739 + 24px);display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#1b1f2e;padding:12px;box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
 #gr #gp{width:100%}
@@ -93,20 +94,20 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 @media(min-width:900px){#col{grid-template-columns:repeat(5,1fr)}.t{font-size:9px}}
 @media(max-width:420px){.t{font-size:7px}#g{padding:12px 14px}}
 @media(orientation:portrait){#g{--ph:clamp(70px,22vh,230px)}#gb{flex-direction:column;gap:16px}#gr{width:100%;flex-direction:row;align-items:center;align-self:stretch}#gr #gp{flex:none;width:min(50%,calc(var(--ph)*1.739))}#gi{flex:1}#col{grid-template-columns:repeat(4,1fr)}}
-/* roulette & popup adaptés à la hauteur */
+/* roulette & popup adapted to the height */
 #w{gap:16px}
 #wh{width:max(150px,min(340px,80vw,calc(100vh - 240px)))}
 #qc{padding:16px;gap:8px}
 #qw{width:max(180px,min(var(--w),calc((100vh - 340px)*1.739)))}
 #m{background:rgba(24,50,130,.5)}#bs{text-shadow:2px 2px 0 #000}
-/* ===== Transition d'écran : glissement latéral avec fondu de transparence sur les côtés ===== */
+/* ===== Screen transition: lateral slide with side fade-out ===== */
 @property --e{syntax:'<percentage>';inherits:false;initial-value:0%}
 .p.sin,.p.sout{display:flex;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--e),#000 calc(100% - var(--e)),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 var(--e),#000 calc(100% - var(--e)),transparent 100%);animation-duration:.55s;animation-timing-function:cubic-bezier(.65,0,.35,1);animation-fill-mode:both}
 .p.sin{animation-name:slIn}
 .p.sout{animation-name:slOut}
 @keyframes slIn{from{transform:translateX(calc(100% * var(--d,1)));--e:24%}to{transform:none;--e:0%}}
 @keyframes slOut{from{transform:none;--e:0%}to{transform:translateX(calc(-100% * var(--d,1)));--e:24%}}
-/* ===== Paramètres en jeu ===== */
+/* ===== In-game settings ===== */
 #cog{position:fixed;right:20px;top:12px;display:none;min-width:0;width:52px;height:52px;padding:0;font-size:22px;opacity:.35}
 #cog:hover{opacity:1}
 @media(hover:none){#cog{opacity:.7}}
