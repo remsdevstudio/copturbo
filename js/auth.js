@@ -1,6 +1,6 @@
 /* Copturbo — Account: login popup, calls to the Cloudflare Worker (email + password, Google), session storage */
 /* ===== To configure: URL of your deployed worker + Google "Web client ID" shown in Firebase (Authentication > Google) ===== */
-const AUTH_URL='https://copturbo-auth.YOUR-SUBDOMAIN.workers.dev',GOOGLE_CLIENT_ID='308717016513-s4pka1312nmjcu6l0687vf57pso9m7ai.apps.googleusercontent.com',
+const AUTH_URL='copturbo-auth.remirey-pro.workers.dev',GOOGLE_CLIENT_ID='308717016513-s4pka1312nmjcu6l0687vf57pso9m7ai.apps.googleusercontent.com',
 AERR={EMAIL_EXISTS:'This email is already registered.',INVALID_EMAIL:'Invalid email address.',WEAK_PASSWORD:'Password must be at least 6 characters.',INVALID_LOGIN_CREDENTIALS:'Wrong email or password.',EMAIL_NOT_FOUND:'Wrong email or password.',INVALID_PASSWORD:'Wrong email or password.',USER_DISABLED:'This account has been disabled.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many attempts, try again later.',NETWORK:'Cannot reach the login server (check AUTH_URL and ALLOWED_ORIGINS).'};
 let AU=null,amode=0,abusy=0,gOk=0;
 try{AU=JSON.parse(localStorage.getItem('pr_auth')||'null')}catch(e){}
