@@ -37,7 +37,17 @@ dumptruck:(a,bx,l,w,y0,bd,c)=>{const t=.75+y0+bd/2;a(bx(l*.28,1.1,w*.92),c,l*.34
 function mkMesh(k,col,l,w,sty){const g=new THREE.Group(),PP=[],NN=[],CC=[],a=(geo,c,x,y,z)=>{if(typeof c==='string'){const q=geo.parameters;boxF(PP,NN,CC,x,y,z,q.width,q.height,q.depth,tc.set(c));return}const o=new THREE.Mesh(geo,c);o.position.set(x,y,z);o.castShadow=true;g.add(o);return o};
 if(k==='man')g.rig=mkRig(g,col);
 else if(k==='tank'){a(new THREE.BoxGeometry(l,1.2,w),col,0,.9,0);a(new THREE.BoxGeometry(l*.4,.8,w*.6),'#3a461f',0,1.9,0);a(new THREE.BoxGeometry(l*.6,.3,.3),'#222',l*.35,1.9,0)}
-else if(k==='heli'){a(new THREE.BoxGeometry(3.1,2.2,2.2),col,0,0,0);a(new THREE.BoxGeometry(3,.25,.25),col,-2.5,.3,0);g.rot=new THREE.Group();g.rot.position.y=1.2;g.rot.add(new THREE.Mesh(new THREE.BoxGeometry(6,.08,.3),MX('#ccc')),new THREE.Mesh(new THREE.BoxGeometry(.3,.08,6),MX('#ccc')));g.rot.children.forEach(m=>m.castShadow=true);g.add(g.rot)}
+else if(k==='heli'){/* voxel helicopter: nose to +x, tail to -x; main rotor g.rot and tail rotor g.trot spin in render(); enemy version has rocket pods and police lights, the supply one (white) has a red stripe */
+const bx=(x,y,z)=>new THREE.BoxGeometry(x,y,z),sup=col==='#ffffff',ac=sup?'#e63946':'#4aa8ff',dk='#222b38',gl='#8fd3ff';
+a(bx(2.6,1.5,1.9),col,.2,0,0);a(bx(1.1,1,1.6),col,1.9,-.2,0);a(bx(2.62,.2,1.92),ac,.2,-.1,0);a(bx(2.3,.3,1.7),dk,.2,-.8,0);
+a(bx(.9,.75,1.65),gl,1.55,.3,0);a(bx(.5,.5,1.5),gl,2.2,-.05,0);for(const q of[-1,1])a(bx(1.1,.55,.06),gl,.5,.25,q*.97);
+a(bx(1.4,.5,1.2),dk,-.2,1.1,0);a(bx(.25,.35,.25),'#555',-.2,1.5,0);for(const q of[-1,1])a(bx(.3,.3,.3),'#555',-.95,1.1,q*.35);
+a(bx(2.6,.55,.5),col,-2.4,.45,0);a(bx(.8,1.2,.2),col,-3.55,1,0);a(bx(.82,.25,.22),ac,-3.55,1.25,0);a(bx(.7,.12,1.3),dk,-3.2,.55,0);
+for(const q of[-1,1]){a(bx(3.4,.14,.14),dk,.4,-1.3,q*1);for(const x of[-.5,1.3])a(bx(.12,.55,.12),dk,x,-1,q*1);if(!sup){a(bx(1,.3,.3),'#444',.7,-.55,q*1.15);a(bx(.2,.3,.3),'#e63946',1.25,-.55,q*1.15)}}
+if(!sup){g.l1=a(bx(.3,.2,.3),PL[0],-.2,1.5,-.55);g.l2=a(bx(.3,.2,.3),PL[1],-.2,1.5,.55)}
+const rb=(grp,x,y,z)=>{const o=new THREE.Mesh(bx(x,y,z),MX('#cfd3da'));o.castShadow=true;grp.add(o)};
+g.rot=new THREE.Group();g.rot.position.set(-.2,1.8,0);rb(g.rot,6.4,.08,.34);rb(g.rot,.34,.08,6.4);{const h=new THREE.Mesh(bx(.5,.18,.5),MX('#333'));h.castShadow=true;g.rot.add(h)}g.add(g.rot);
+g.trot=new THREE.Group();g.trot.position.set(-3.7,.95,.2);rb(g.trot,.12,1.2,.1);rb(g.trot,1.2,.12,.1);g.add(g.trot)}
 else if(k==='ufo'){a(new THREE.BoxGeometry(3.6,1,3.6),col,0,0,0);a(new THREE.BoxGeometry(1.6,.9,1.6),'#6ee7b7',0,.8,0)}
 else{const Y={sport:[.6,.42,.5,-.05,-.1],coupe:[.8,.4,.6,-.1,0],citadine:[.8,.6,.85,-.05,0],break:[.8,.7,.7,-.12,0],rallye:[.8,.45,.65,-.05,0],muscle:[.85,.35,.6,-.18,0],suv:[1,.55,.75,-.08,.15],hyper:[.5,.4,.45,-.05,-.15],monster:[.8,.5,.7,-.05,1.15]}[sty]||YX[sty]||[.8,.5,.7,-.05,0],[bd,cw,ch,cx,y0]=Y,mo=sty==='monster',bx=(x,y,z)=>new THREE.BoxGeometry(x,y,z),wr=WR[sty]||.45;
 if(sty==='bus'){a(bx(l,2,w),col,0,1.5,0);a(bx(l*.92,.7,w*1.04),'#223',0,1.95,0)}
