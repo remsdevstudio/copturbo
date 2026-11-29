@@ -39,6 +39,8 @@ Your score raises the wanted level (up to 10 stars). New enemies appear dependin
 | 2700 | Tanks |
 | 4050 | UFOs |
 
+There are 33 drivable cars (from the starter Sedan to the Rocket Car), grouped in four rarities. Every car can also be met as civilian traffic (rarer cars appear less often) and in the supply-crate "random vehicle" bonus.
+
 Money, unlocked cars and settings are saved in the browser's `localStorage` (key `pr`).
 
 ## Project structure
