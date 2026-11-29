@@ -12,7 +12,7 @@ function smoke(e,dt){if(e.k==='man'||e.dead||e.sk)return;const f=e.hp/e.mx;if(f>
 while(e.sm>=1&&F.length<260){e.sm--;const o=PM(sg,SM[f<.4?1:0]),c=Math.cos(e.a),s=Math.sin(e.a);o.position.set(e.x+c*e.l*.3+R()-.5,e.fly?(e.alt||9):1.2,e.z+s*e.l*.3+R()-.5);o.scale.setScalar(.6+(.7-f)*1.5);F.push({o,vx:e.vx*.3+R()-.5,vy:2+R()*2,vz:e.vz*.3+R()-.5,l:1.2,sm:1});
 if(f<.2&&R()<.5){const q=PM(sg,SM[2]);q.position.copy(o.position);q.scale.setScalar(.5);F.push({o:q,vx:0,vy:3,vz:0,l:.5,sm:1})}}
 if(e.sm>=1)e.sm=0}
-function die(e){e.dead=1;rmE(e);boom(e.x,e.z,e.fly?30:e.of?8:22,e.fly?e.alt||9:1);if(e.en||e.of)score+=e.pt;
+function die(e){e.dead=1;rmE(e);boom(e.x,e.z,e.fly?30:e.of?8:22,e.fly?e.alt||9:1,e.col);if(e.en||e.of)score+=e.pt;
 if(e.bx)blast(e);if(e===me)bigBoom(e)}
 const DM=['#bdb8aa','#c9a86a'].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75,depthWrite:false}));
 function dust(e,dt){if(e.k==='man'||e.fly||e.sk||e.dead||!me)return;const sp=Math.hypot(e.vx,e.vz);if(sp<14||Math.abs(e.x-me.x)>50||Math.abs(e.z-me.z)>50)return;
@@ -28,6 +28,10 @@ if(hz){z=Math.round(rz/(6*T))*6*T+2+R()*(T-4);x=rx}else{x=Math.round(rx/(6*T))*6
 const dd=Math.hypot(x-me.x,z-me.z);if(dd<18||dd>110*zf)continue;const n=2+Math.floor(R()*3),dr=R()<.5?1:-1;
 for(let i=0;i<n;i++){const bx=hz?x+i*3.2*dr:x,bz=hz?z:z+i*3.2*dr;if(!water(bx,bz))mkBill(bx,bz)}return}}
 function pop(x,z,mt=GRN){for(let i=0;i<8;i++){const o=PM(pg,mt),a=R()*7,v=2+R()*3;o.position.set(x,.6,z);o.scale.setScalar(.5);F.push({o,vx:Math.cos(a)*v,vy:4+R()*3,vz:Math.sin(a)*v,l:.5})}}
+/* explosion particles (f.fb): drag, gravity (g<0 = buoyancy), bounce on the ground, stepped fire palette, shrink at end of life */
+function fbStep(f,dt){const o=f.o,p=1-f.l/f.l0,k=Math.exp(-f.dr*dt);f.vx*=k;f.vz*=k;f.vy=f.vy*k-f.g*dt;let y=o.position.y+f.vy*dt;if(y<.25){y=.25;f.vy=-f.vy*.35;f.vx*=.8;f.vz*=.8}o.position.y=y;
+if(f.db)o.scale.setScalar(f.s0*cl((1-p)/.25,0,1));
+else{const u=cl((p-.55)/.45,0,1);o.scale.setScalar(f.s0*(.5+.9*Math.sqrt(Math.min(1,p/.45)))*(1-u*u));const n=FBC.length-1;o.c.copy(FBC[Math.round(cl(p*f.cm,0,1)*n)])}}
 let dyt=0;
 function fire(x,z,n){for(let i=0;i<n;i++){const o=PM(sg,SM[i%4?2:1]),a=R()*7,v=R()*4;o.position.set(x+Math.cos(a)*v*.3,1+R()*1.5,z+Math.sin(a)*v*.3);o.scale.setScalar(1.5+R()*2);F.push({o,vx:Math.cos(a)*v,vy:2+R()*5,vz:Math.sin(a)*v,l:1+R()*1.5,sm:1})}}
 function bigBoom(e){st='dying';dyt=0;shake=Math.max(shake,12);boom(e.x,e.z,80);fire(e.x,e.z,16)}
