@@ -1,0 +1,10 @@
+name = "copturbo-auth"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# Origins allowed to call the worker (comma-separated, no trailing slash)
+ALLOWED_ORIGINS = "https://YOUR-USER.github.io,http://localhost:8000"
+
+# The Firebase Web API key is a secret, set it with:
+#   npx wrangler secret put FIREBASE_API_KEY
