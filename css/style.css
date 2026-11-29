@@ -87,7 +87,7 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #gk{flex-wrap:nowrap;gap:5px;justify-content:flex-start;max-width:none;width:100%}#gk .k{flex:1 1 0;min-width:0;max-width:28px;width:auto;height:auto;aspect-ratio:1}
 #gl{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;background:#1b1f2e;padding:10px;box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
 #cc{font-size:10px}
-#col{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(0,1fr);gap:8px}
+#col{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(84px,1fr);align-content:start;overflow-y:auto;scrollbar-width:thin;gap:8px}
 .t{height:auto;min-height:0;overflow:hidden;gap:2px;padding:3px 2px 4px;border-width:3px;font-size:8px;box-shadow:3px 3px 0 #000}
 .t img,.t .q{flex:1 1 0;min-height:0;width:100%;object-fit:contain;image-rendering:auto}
 .t .q{display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4vh,28px)}
