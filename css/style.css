@@ -125,3 +125,10 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 .tg button{flex:1;min-width:0;height:auto;min-height:52px;padding:8px 6px;font-size:10px;line-height:1.4}
 .tg button.s{background:#ffd60a}
 #sb .r{gap:12px}#sq{font-size:11px;height:64px;padding:0 14px}
+
+/* ===== Intro: black screen with the studio logo ===== */
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(20px,5vmin,40px);cursor:pointer;transition:opacity .6s steps(6)}
+#intro.out{opacity:0;pointer-events:none}
+#intro img{width:min(40vmin,256px);height:auto;image-rendering:pixelated;animation:intro-in .8s steps(5) both}
+#intro span{color:#fff;font:400 clamp(12px,3.2vmin,22px)/1 var(--f);letter-spacing:.06em;animation:intro-in .8s steps(5) .5s both}
+@keyframes intro-in{from{opacity:0}to{opacity:1}}

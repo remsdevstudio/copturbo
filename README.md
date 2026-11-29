@@ -46,7 +46,8 @@ Money, unlocked cars and settings are saved in the browser's `localStorage` (key
 ## Project structure
 
 ```
-index.html          Page and interface (HUD, menus, garage, wheel, settings)
+index.html          Page and interface (intro, HUD, menus, garage, wheel, settings)
+assets/             Studio logo shown in the intro screen
 css/style.css       Styles
 js/                 Game code, one file per domain (see the order below)
 ```
