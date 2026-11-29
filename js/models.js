@@ -1,4 +1,4 @@
-/* Police Road — Modèles : piéton animé (squelette) et véhicules (carrosserie, roues, hélicos, ovnis…) */
+/* Copturbo — Models: animated pedestrian (skeleton) and vehicles (body, wheels, helicopters, UFOs…) */
 function mkRig(g,col){const bn=(p,x,y,z)=>{const b=new THREE.Bone();b.position.set(x,y,z);p.add(b);return b},bx=(p,w,hh,d,x,y,z,c)=>{const o=new THREE.Mesh(CB,MX(c));o.scale.set(w,hh,d);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o},sk='#f1c27d',pn='#2b3a67',root=new THREE.Group();root.scale.setScalar(.9);g.add(root);
 const hips=bn(root,0,.95,0);bx(hips,.32,.25,.46,0,0,0,pn);const spine=bn(hips,0,.12,0);bx(spine,.32,.6,.5,0,.3,0,col);
 const head=bn(spine,0,.62,0);bx(head,.34,.34,.34,0,.2,0,sk);bx(head,.36,.12,.36,0,.38,0,'#4a2f1b');bx(head,.04,.05,.07,.18,.22,.08,'#111');bx(head,.04,.05,.07,.18,.22,-.08,'#111');

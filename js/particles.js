@@ -1,6 +1,6 @@
-/* Police Road — Particules : deux InstancedMesh (opaque / translucide) */
-/* particules : 2 InstancedMesh (opaque / translucide) au lieu d'un Mesh par particule */
-/* fondu de fin de vie : 1 jusqu'à 65 % de la vie restante, puis 0 en douceur (smoothstep) */
+/* Copturbo — Particles: two InstancedMesh (opaque / translucent) */
+/* particles: 2 InstancedMesh (opaque / translucent) instead of one Mesh per particle */
+/* end-of-life fade: 1 until 65% of life remains, then smoothly down to 0 (smoothstep) */
 const fo=t=>{t=Math.min(1,Math.max(0,t/.65));return t*t*(3-2*t)};
 class Pt{constructor(b,m){this.position=new THREE.Vector3();this.scale=new THREE.Vector3(1,1,1);this.rotation={y:0};this.b=b;this.c=m.color.clone();this.tr=!!m.transparent;this.al=1}}
 const PM=(g,m)=>new Pt(g===pg?.5:.7,m),PCAP=700,PTg=CB.clone(),PTa=(a=>{a.setUsage(THREE.DynamicDrawUsage);PTg.setAttribute('ia',a);return a})(new THREE.InstancedBufferAttribute(new Float32Array(PCAP).fill(1),1)),

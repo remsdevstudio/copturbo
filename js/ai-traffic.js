@@ -1,7 +1,7 @@
-/* Police Road — IA de conduite des civils (voies, intersections, priorités, dépassements) et voiture du menu */
-/* ===== IA de conduite partagée : voitures civiles + voiture du menu principal =====
-   suit sa voie (même convention que le spawn), tourne aux intersections, évite l'eau,
-   garde ses distances, cède le passage au trafic transversal, dépasse un obstacle immobile. */
+/* Copturbo — Civilian driving AI (lanes, intersections, right of way, overtaking) and menu car */
+/* ===== Shared driving AI: civilian cars + main menu car =====
+   follows its lane (same convention as the spawn), turns at intersections, avoids water,
+   keeps its distance, yields to cross traffic, overtakes a stationary obstacle. */
 let dm=0;
 function laneAI(e,dt,cr,kill){const G=6*T,H=T/2;
 if(e.dA===undefined){e.dA=Math.round(e.a/(PI/2))*(PI/2);e.dK='';e.dS=0;e.dU=0;e.ov=0;e.tt=9;e.rv=0;e.go=0}

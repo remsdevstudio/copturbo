@@ -1,4 +1,4 @@
-/* Police Road — Boucle de jeu : mise à jour (step), fin de partie, HUD et rendu (render) */
+/* Copturbo — Game loop: update (step), game over, HUD and rendering (render) */
 function step(dt){time+=dt;if(dm)me.hp=me.mx;if(!me.dead&&!dm)score+=dt*5;shake*=.9;pvi=Math.max(0,pvi-dt);hi=Math.max(0,hi-dt);
 if(me.k==='man'){let tg=me.tg;if(tg&&tg.dead)tg=me.tg=null;
 if(me.sw){me.wt=(me.wt||0)+dt;if(me.wt>=10)me.hp=0;const sh=shore(me.x,me.z);if(sh)me.a+=cl(ang(Math.atan2(sh[1]-me.z,sh[0]-me.x)-me.a),-1,1)*10*dt}

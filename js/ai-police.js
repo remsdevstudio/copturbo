@@ -1,5 +1,5 @@
-/* Police Road — IA de la police : visibilité directe, recherche de chemin A*, poursuite et évitement des murs */
-/* ===== Poursuite intelligente : visibilité directe + A* sur la grille de cellules ===== */
+/* Copturbo — Police AI: line of sight, A* pathfinding, pursuit and wall avoidance */
+/* ===== Smart pursuit: line of sight + A* on the cell grid ===== */
 const cellCost=(cx,cz)=>solidC(cx,cz)?0:water(cx*T+1,cz*T+1)?6:road(cx,cz)?1:1.5;
 function los(x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0,d=Math.hypot(dx,dz);if(d<1)return true;const n=Math.ceil(d/3),ux=-dz/d*1.6,uz=dx/d*1.6;for(let i=1;i<=n;i++){const t=i/n,x=x0+dx*t,z=z0+dz*t;for(const k of[0,-1,1])if(solidC(Math.floor((x+ux*k)/T),Math.floor((z+uz*k)/T)))return false}return true}
 function findPath(x0,z0,x1,z1){const sx=Math.floor(x0/T),sz=Math.floor(z0/T),gx=Math.floor(x1/T),gz=Math.floor(z1/T);if(sx===gx&&sz===gz)return null;
@@ -12,7 +12,7 @@ while(open.length&&n++<900){const[,cx,cz,gc]=pop();if(gc>g.get(K(cx,cz))+1e-9)co
 for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz)continue;const nx=cx+dx,nz=cz+dz;if(Math.abs(nx-sx)>Rr||Math.abs(nz-sz)>Rr)continue;const c=cellCost(nx,nz);if(!c)continue;
 if(dx&&dz&&(!cellCost(cx+dx,cz)||!cellCost(cx,cz+dz)))continue;const ng=gc+(dx&&dz?1.414:1)*c,k=K(nx,nz);if(ng<(g.has(k)?g.get(k):1e9)){g.set(k,ng);from.set(k,[cx,cz]);push([ng+hf(nx,nz),nx,nz,ng])}}}
 if(!ok)return null;const path=[];let c=[gx,gz];while(c&&!(c[0]===sx&&c[1]===sz)){path.push([c[0]*T+T/2,c[1]*T+T/2]);c=from.get(K(c[0],c[1]))}path.reverse();if(path.length)path[path.length-1]=[x1,z1];return path}
-/* point visé par une voiture ennemie : le joueur (avec anticipation) si visible, sinon le prochain point du chemin */
+/* point targeted by an enemy car: the player (with lead prediction) if visible, otherwise the next point on the path */
 function chaseT(e,d,dt){if(los(e.x,e.z,me.x,me.z)){e.path=null;const tl=cl(d/(e.sp+10),0,1.2);return[me.x+me.vx*tl,me.z+me.vz*tl,1]}
 e.pT=(e.pT||0)-dt;if(!e.path||e.pT<=0){e.pT=.45+R()*.2;e.path=findPath(e.x,e.z,me.x,me.z);e.pi=0}
 const P=e.path;if(!P||!P.length)return[me.x,me.z,0];

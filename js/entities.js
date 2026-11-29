@@ -1,4 +1,4 @@
-/* Police Road — État global de la partie, création des entités, explosions, éclaboussures, éjection du conducteur */
+/* Copturbo — Global game state, entity creation, explosions, splashes, driver ejection */
 let E=[],B=[],F=[],BL=[],me,st='menu',score=0,time=0,near=null,keys={},camp=new THREE.Vector3();
 const K=(...n)=>n.some(x=>keys[x]),lvl=()=>Math.min(10,1+Math.floor(score/450)),TH={swat:500,army:1000,heli:1350,tank:2700,ufo:4050};
 function body(k,x,z,o){const e=Object.assign({k,x,z,a:0,vx:0,vz:0,hc:0,cd:1,bk:0,stk:0,m:1,w:2.2,l:4.6,hp:40,col:'#fff',sp:28},o);if(e.k!=='man'&&!e.sup)e.hp*=2;e.mx=e.hp;e.r=Math.max(.5,e.w*.52);e.mesh=mkMesh(k,e.col,e.l,e.w,e.st);E.push(e);return e}

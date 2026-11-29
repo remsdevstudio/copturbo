@@ -1,4 +1,4 @@
-/* Police Road — Utilitaires, génération du monde (routes, biomes, eau, cellules solides) et palette de couleurs */
+/* Copturbo — Utilities, world generation (roads, biomes, water, solid cells) and color palette */
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),m=(a,b)=>((a%b)+b)%b,PI=Math.PI;
 const ang=a=>{while(a>PI)a-=2*PI;while(a<-PI)a+=2*PI;return a};
 function h(x,y,s){let n=Math.imul(x|0,374761393)^Math.imul(y|0,668265263)^Math.imul((s|0)+1,2147483647);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296}
