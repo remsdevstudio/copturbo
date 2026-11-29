@@ -31,7 +31,10 @@ function pop(x,z,mt=GRN){for(let i=0;i<8;i++){const o=PM(pg,mt),a=R()*7,v=2+R()*
 /* explosion particles (f.fb): drag, gravity (g<0 = buoyancy), bounce on the ground, stepped fire palette, shrink at end of life */
 function fbStep(f,dt){const o=f.o,p=1-f.l/f.l0,k=Math.exp(-f.dr*dt);f.vx*=k;f.vz*=k;f.vy=f.vy*k-f.g*dt;let y=o.position.y+f.vy*dt;if(y<.25){y=.25;f.vy=-f.vy*.35;f.vx*=.8;f.vz*=.8}o.position.y=y;
 if(f.db)o.scale.setScalar(f.s0*cl((1-p)/.25,0,1));
-else{const u=cl((p-.55)/.45,0,1);o.scale.setScalar(f.s0*(.5+.9*Math.sqrt(Math.min(1,p/.45)))*(1-u*u));const n=FBC.length-1;o.c.copy(FBC[Math.round(cl(p*f.cm,0,1)*n)])}}
+else{const u=cl((p-.55)/.45,0,1);o.scale.setScalar(f.s0*(.5+.9*Math.sqrt(Math.min(1,p/.45)))*(1-u*u));const n=FBC.length-1;o.c.copy(FBC[Math.round(cl(p*f.cm+(f.o0||0),0,1)*n)])}}
+/* collision sparks: small bright voxels thrown out of the contact point, bouncing on the ground (im = impact speed) */
+const SPM=['#ffffff','#fff1a8','#ffc926','#ff7b00'].map(c=>new THREE.MeshBasicMaterial({color:c}));
+function sparks(x,z,im){if(F.length>600)return;const n=Math.min(16,Math.round(3+im*.9));for(let i=0;i<n;i++){const o=PM(pg,SPM[i%4]),a=R()*2*PI,s=3+R()*Math.min(12,im*.8);o.position.set(x,.5+R()*.6,z);o.scale.setScalar(1);F.push({o,vx:Math.cos(a)*s,vy:2+R()*5,vz:Math.sin(a)*s,l:.25+R()*.35,fb:1,db:1,dr:1.2,g:26,s0:.35+R()*.4})}}
 let dyt=0;
 function fire(x,z,n){for(let i=0;i<n;i++){const o=PM(sg,SM[i%4?2:1]),a=R()*7,v=R()*4;o.position.set(x+Math.cos(a)*v*.3,1+R()*1.5,z+Math.sin(a)*v*.3);o.scale.setScalar(1.5+R()*2);F.push({o,vx:Math.cos(a)*v,vy:2+R()*5,vz:Math.sin(a)*v,l:1+R()*1.5,sm:1})}}
 function bigBoom(e){st='dying';dyt=0;shake=Math.max(shake,12);boom(e.x,e.z,80);fire(e.x,e.z,16)}
