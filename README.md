@@ -48,6 +48,7 @@ Money, unlocked cars and settings are saved in the browser's `localStorage` (key
 ```
 index.html          Page and interface (intro, HUD, menus, garage, wheel, settings)
 assets/             Studio logo shown in the intro screen
+worker/             Cloudflare Worker (Firebase Auth proxy), deployed separately
 css/style.css       Styles
 js/                 Game code, one file per domain (see the order below)
 ```
@@ -72,6 +73,7 @@ The files in `js/` are classic scripts that **share the same global scope**. The
 | `ai-traffic.js` | Civilian AI: lanes, intersections, right of way, overtaking |
 | `game.js` | Game loop, game over, HUD, rendering |
 | `ui.js` | Screen transitions, garage, cars roulette, settings, keyboard |
+| `auth.js` | Login popup (email + password, Google) and session; talks to the Cloudflare Worker |
 | `main.js` | Startup |
 
 ## Technical notes
