@@ -17,7 +17,7 @@ pairs();for(const e of E)smoke(e,dt),dust(e,dt);for(const e of E)if(e.hp<=0&&!e.
 for(const e of E)if(!e.dead&&e!==me&&Math.hypot(e.x-me.x,e.z-me.z)>190){e.dead=1;rmE(e)}
 E=E.filter(e=>!e.dead);
 for(const b of B){b.o.position.x+=b.vx*dt;b.o.position.z+=b.vz*dt;b.l-=dt;if(solidC(Math.floor(b.o.position.x/T),Math.floor(b.o.position.z/T)))b.l=0;if(Math.hypot(me.x-b.o.position.x,me.z-b.o.position.z)<me.r+.6){if(b.of){if(me.k==='man')hurt(1);else dmg(me,6)}else dmg(me,b.u?5:8);b.l=0}if(b.l<=0)sc.remove(b.o)}B=B.filter(b=>b.l>0);
-for(const f of F){if(f.l0===undefined)f.l0=f.l;f.o.position.x+=f.vx*dt;f.o.position.z+=f.vz*dt;if(f.d){f.o.position.y+=f.vy*dt;const t=Math.max(0,f.l/f.l0);f.o.scale.setScalar(f.s0*(1+(1-t)*1.2));f.o.al=fo(t)}else if(f.sm){f.o.position.y+=f.vy*dt;f.o.scale.multiplyScalar(1+dt*1.3);f.o.al=fo(f.l/f.l0)}else{f.vy-=20*dt;f.o.position.y=Math.max(.2,f.o.position.y+f.vy*dt)}f.l-=dt;if(f.l<=0)sc.remove(f.o)}F=F.filter(f=>f.l>0);
+for(const f of F){if(f.l0===undefined)f.l0=f.l;f.o.position.x+=f.vx*dt;f.o.position.z+=f.vz*dt;if(f.d){f.o.position.y+=f.vy*dt;const t=Math.max(0,f.l/f.l0);f.o.scale.setScalar(f.s0*(1+(1-t)*1.2));f.o.al=fo(t)}else if(f.sm){f.o.position.y+=f.vy*dt;f.o.scale.multiplyScalar(1+dt*1.3);f.o.al=fo(f.l/f.l0)}else if(f.fb)fbStep(f,dt);else{f.vy-=20*dt;f.o.position.y=Math.max(.2,f.o.position.y+f.vy*dt)}f.l-=dt;if(f.l<=0)sc.remove(f.o)}F=F.filter(f=>f.l>0);
 if(!dm){supStep(dt);if(R()<dt*2)spEn();if(BL.length<18&&R()<dt*.6)spBill()}
 {let got=0;for(const b of BL){b.o.rotation.y=time*2+b.p;b.o.position.y=.55+Math.sin(time*4+b.p)*.12;const d=Math.hypot(me.x-b.x,me.z-b.z);
 if(!me.dead&&!dm&&d<me.r+1.6){got++;pop(b.x,b.z);sc.remove(b.o);b.l=0}else if(d>140){sc.remove(b.o);b.l=0}}
