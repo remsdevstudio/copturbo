@@ -20,7 +20,7 @@ let b=-1;for(let i=Math.min(P.length-1,e.pi+5);i>=e.pi;i--)if(los(e.x,e.z,P[i][0
 if(b>=0)e.pi=b;if(e.pi<P.length-1&&Math.hypot(P[e.pi][0]-e.x,P[e.pi][1]-e.z)<6)e.pi++;
 return[P[e.pi][0],P[e.pi][1],0]}
 function aiE(e,dt){const dx=me.x-e.x,dz=me.z-e.z,d=Math.hypot(dx,dz),ta=Math.atan2(dz,dx);let df=ang(ta-e.a);if(e.halt){drive(e,0,0,1,dt);return}
-if(e.shoot){e.cd-=dt;if(e.cd<=0&&d<45){const o=new THREE.Mesh(sg,M(e.k==='ufo'?'#6ee7b7':'#ffd60a'));o.position.set(e.x,e.fly?8:1.5,e.z);sc.add(o);B.push({o,vx:Math.cos(ta)*28,vz:Math.sin(ta)*28,l:2.5,u:e.k==='ufo'});e.cd=e.k==='tank'?2.2:1.1}}
+if(e.shoot){e.cd-=dt;if(e.cd<=0&&d<45){const o=new THREE.Mesh(sg,M(e.k==='ufo'?'#6ee7b7':'#ffd60a'));o.position.set(e.x,e.fly?(e.alt||9)-1:1.5,e.z);sc.add(o);B.push({o,vx:Math.cos(ta)*28,vz:Math.sin(ta)*28,l:2.5,u:e.k==='ufo'});e.cd=e.k==='tank'?2.2:1.1}}
 if(e.fly){e.a+=cl(df,-1,1)*2*dt;const s=d<8?e.sp*.4:e.sp;e.vx=Math.cos(e.a)*s;e.vz=Math.sin(e.a)*s;if(d<2.5&&e.hc<=0){e.hc=.8;me.k==='man'?hurt(1):dmg(me,5)}return}
 const sv=Math.hypot(e.vx,e.vz),vf=e.vx*Math.cos(e.a)+e.vz*Math.sin(e.a);
 let clear=1;if(d>10){const q=chaseT(e,d,dt);clear=q[2];df=ang(Math.atan2(q[1]-e.z,q[0]-e.x)-e.a)}
