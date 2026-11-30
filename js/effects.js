@@ -1,7 +1,7 @@
 /* Copturbo — Effects and side gameplay: smoke, destruction, dust, bills, building transparency */
 let shake=0;const SM=[0,1,2].map(i=>new THREE.MeshBasicMaterial({color:['#cfcfcf','#333','#ff8a00'][i],transparent:true,opacity:i<2?.6:.9,depthWrite:false}));
 /* altitude of flying vehicles: 9 by default, rises above rooftops (footprint + predicted path) */
-function roofH(x,z){const cx=Math.floor(x/T),cz=Math.floor(z/T);return solidC(cx,cz)?Math.ceil(bh(cx,cz)/2)*2:0}
+function roofH(x,z){const cx=Math.floor(x/T),cz=Math.floor(z/T);return solidC(cx,cz)?topH(cx,cz):0}
 function flyAlt(e,dt){const la=cl((e.sp||22)*.9,8,40),ux=Math.cos(e.a),uz=Math.sin(e.a);let hh=roofH(e.x,e.z);
 for(const[ox,oz]of[[4,0],[-4,0],[0,4],[0,-4],[3,3],[-3,3],[3,-3],[-3,-3]])hh=Math.max(hh,roofH(e.x+ox,e.z+oz));
 for(let k=1;k<=4;k++)hh=Math.max(hh,roofH(e.x+ux*la*k/4,e.z+uz*la*k/4));
