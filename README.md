@@ -41,14 +41,16 @@ Your score raises the wanted level (up to 10 stars). New enemies appear dependin
 
 There are 33 drivable cars (from the starter Sedan to the Rocket Car), grouped in four rarities. Every car can also be met as civilian traffic (rarer cars appear less often) and in the supply-crate "random vehicle" bonus.
 
-Money, unlocked cars and settings are saved in the browser's `localStorage` (key `pr`).
+Money, unlocked cars, colors, best score and settings are saved in the browser's `localStorage` (key `pr`).
+
+When the player is logged in, money, cars, colors and best score are also saved to the account (Cloudflare Worker + KV) and restored on any device. Best score, cars and colors only ever grow when merged; for money and the selected car, the most recent save wins. On a player's first login, the progress made as a guest is merged into the account (best of both).
 
 ## Project structure
 
 ```
 index.html          Page and interface (intro, HUD, menus, garage, wheel, settings)
 assets/             Studio logo shown in the intro screen
-worker/             Cloudflare Worker (Firebase Auth proxy), deployed separately
+worker/             Cloudflare Worker (Firebase Auth proxy + player progress in KV), deployed separately
 css/style.css       Styles
 js/                 Game code, one file per domain (see the order below)
 ```
@@ -58,7 +60,7 @@ The files in `js/` are classic scripts that **share the same global scope**. The
 | File | Contents |
 |---|---|
 | `core.js` | Utilities, world generation (roads, biomes, water, solid cells), palette |
-| `data.js` | Vehicles, enemies, player state, save |
+| `data.js` | Vehicles, enemies, player state, local save |
 | `renderer.js` | Renderer, scene, camera, sun and shadow map |
 | `geometry.js` | Materials, geometries, merged voxels |
 | `particles.js` | Particles (InstancedMesh) |
@@ -73,7 +75,7 @@ The files in `js/` are classic scripts that **share the same global scope**. The
 | `ai-traffic.js` | Civilian AI: lanes, intersections, right of way, overtaking |
 | `game.js` | Game loop, game over, HUD, rendering |
 | `ui.js` | Screen transitions, garage, cars roulette, settings, keyboard |
-| `auth.js` | Login popup (email + password, Google) and session; talks to the Cloudflare Worker |
+| `auth.js` | Login popup (email + password, Google), session and cloud save; talks to the Cloudflare Worker |
 | `main.js` | Startup |
 
 ## Technical notes

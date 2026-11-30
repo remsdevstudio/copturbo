@@ -9,7 +9,7 @@ async function api(p,b){let r;try{r=await fetch(AUTH_URL+p,{method:'POST',header
 let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||'UNKNOWN');return d}
 const asave=()=>{try{AU?localStorage.setItem('pr_auth',JSON.stringify(AU)):localStorage.removeItem('pr_auth')}catch(e){}};
 function setAU(d){AU={email:d.email,uid:d.uid,idToken:d.idToken,refreshToken:d.refreshToken,exp:Date.now()+(+d.expiresIn||3600)*1000};asave();rl()}
-function logout(){AU=null;asave();rl()}
+function logout(){if(sDirty)cflush();AU=null;asave();rl()}
 /* valid Firebase ID token for the logged-in player (refreshed when it is about to expire), or null */
 async function authToken(){if(!AU)return null;if(Date.now()<AU.exp-60000)return AU.idToken;
 try{setAU(Object.assign({email:AU.email},await api('/auth/refresh',{refreshToken:AU.refreshToken})));return AU.idToken}catch(e){if(e.message!=='NETWORK')logout();return null}}
@@ -23,7 +23,7 @@ google.accounts.id.renderButton(b,{theme:'filled_black',size:'large',text:'conti
 function openLg(){$('lg').classList.add('on');rl();tab(0);if(!authOk())msg('Login service not configured yet (see AUTH_URL in js/auth.js).');if(!AU)ginit()}
 function closeLg(){$('lg').classList.remove('on');document.activeElement&&document.activeElement.blur()}
 async function run(f){if(abusy)return;abusy=1;msg('Please wait…',1);
-try{setAU(await f());msg('✓ Signed in',1);setTimeout(closeLg,800)}catch(e){msg(AERR[e.message]||'Error: '+e.message)}abusy=0}
+try{setAU(await f());msg('✓ Signed in',1);cpull();setTimeout(closeLg,800)}catch(e){msg(AERR[e.message]||'Error: '+e.message)}abusy=0}
 function submit(){const email=$('le').value.trim(),password=$('lp').value;if(!email||!password)return msg('Enter your email and password.');
 if(!authOk())return msg('Login service not configured yet.');run(()=>api(amode?'/auth/signup':'/auth/login',{email,password}))}
 async function forgot(){const email=$('le').value.trim();if(!email)return msg('Enter your email first.');if(!authOk())return msg('Login service not configured yet.');
@@ -33,3 +33,27 @@ $('lt0').onclick=()=>tab(0);$('lt1').onclick=()=>tab(1);$('ls').onclick=submit;$
 for(const i of['le','lp'])$(i).onkeydown=e=>{if(e.key==='Enter')submit()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lg').classList.contains('on'))closeLg()});
 rl();
+/* ===== Cloud save: money, cars, colors and best score follow the account (worker routes /data/load and /data/save) ===== */
+let sTm=0,sBusy=0,sAgain=0,sDirty=0;
+const snap=()=>Object.assign(syncState(),{ts:S.ts||Date.now()}),idle=()=>(st==='menu'&&scr==='m')||st==='over';
+function idleDo(f,n=0){if(idle())f();else if(n<120)setTimeout(()=>idleDo(f,n+1),1000)}
+/* merge the cloud state c into the local state. full=0 (after a push): only never-decreasing fields (best, cars, colors), safe while playing.
+   full=1 (login / startup / tab back): also money, selected car and color; the most recent change wins, a first login keeps the best of both sides. */
+function cmerge(c,full,uid){c=c&&typeof c==='object'?c:{};const lts=+S.ts||0,cts=+c.ts||0;
+if(full&&S.sy&&S.sy!==uid)Object.assign(S,{money:0,best:0,own:['sedan'],car:'sedan',col:0,cols:[0],ts:0});/* progress of another account: do not mix it in */
+const same=S.sy===uid&&lts>0;
+S.best=Math.max(S.best|0,c.best|0);
+for(const k of Array.isArray(c.own)?c.own:[])if(V[k]&&!S.own.includes(k))S.own.push(k);
+for(const i of Array.isArray(c.cols)?c.cols:[])if(Number.isInteger(i)&&i>=0&&i<COLS.length&&!S.cols.includes(i))S.cols.push(i);
+if(full){if(!(same&&lts>cts)){S.money=same?(+c.money||0):Math.max(S.money|0,+c.money||0);if(V[c.car]&&S.own.includes(c.car))S.car=c.car;if(Number.isInteger(c.col)&&S.cols.includes(c.col))S.col=c.col}
+S.sy=uid;S.ts=same?Math.max(lts,cts):Date.now()}
+syncSig=JSON.stringify(syncState());persist();
+if(full){$('bs').textContent='★ '+S.best;cpush()}}
+function cpush(){sDirty=1;clearTimeout(sTm);sTm=setTimeout(cflush,1500)}
+async function cflush(){if(!AU)return;if(sBusy){sAgain=1;return}sBusy=1;const uid=AU.uid;
+try{const t=await authToken();if(!t)return;const d=await api('/data/save',{idToken:t,data:snap()});sDirty=0;cmerge(d.data,0,uid)}catch(e){}finally{sBusy=0;if(sAgain){sAgain=0;cpush()}}}
+async function cpull(){if(!AU)return;const uid=AU.uid;try{const t=await authToken();if(!t)return;const d=await api('/data/load',{idToken:t});idleDo(()=>{if(AU&&AU.uid===uid)cmerge(d.data,1,uid)})}catch(e){}}
+cloudHook=()=>{if(AU)cpush()};
+addEventListener('visibilitychange',()=>{if(document.hidden){if(AU&&sDirty&&AU.idToken&&Date.now()<AU.exp)fetch(AUTH_URL+'/data/save',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:AU.idToken,data:snap()})}).then(()=>{sDirty=0}).catch(()=>{})}
+else if(AU&&st!=='play'&&st!=='dying'&&st!=='pause')cpull()});
+if(AU)cpull();
