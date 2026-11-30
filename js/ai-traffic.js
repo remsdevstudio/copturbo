@@ -9,10 +9,10 @@ e.tt+=dt;e.ov=Math.max(0,e.ov-dt);e.go=Math.max(0,e.go-dt);e.dU-=dt;
 if(e.tt>2&&Math.abs(ang(e.a-e.dA))>1.1)e.dA=ang(Math.round(e.a/(PI/2))*(PI/2));
 const c=Math.cos(e.a),sn=Math.sin(e.a),vf=e.vx*c+e.vz*sn,hz=Math.abs(Math.cos(e.dA))>.5,sg=hz?Math.sign(Math.cos(e.dA)):Math.sign(Math.sin(e.dA)),al=hz?e.x:e.z,pp=hz?e.z:e.x,ctr=Math.round((pp-H)/G)*G+H,ni=Math.round((al-H)/G)*G+H,dI=(ni-al)*sg;
 if(dI<3.5&&dI>-3){const ix=hz?ni:ctr,iz=hz?ctr:ni,k2=ix+'|'+iz;if(e.dK!==k2){e.dK=k2;
-const safe=h=>{for(const d of[20,50,90,140,200])if(water(ix+Math.cos(h)*d,iz+Math.sin(h)*d))return 0;return 1};
+const safe=h=>{for(const d of[20,50,90,140,200])if(nogo(ix+Math.cos(h)*d,iz+Math.sin(h)*d))return 0;return 1};
 const r=R(),o=r<.6?[0,1,-1]:r<.8?[1,0,-1]:[-1,0,1];let ch=null;for(const q of o)if(safe(e.dA+q*PI/2)){ch=q;break}
 const nd=ang(e.dA+(ch===null?PI:ch*PI/2));if(nd!==e.dA){e.dA=nd;e.tt=0}}}
-if(e.dU<=0&&water(e.x+c*28,e.z+sn*28)){e.dA=ang(e.dA+PI);e.dU=3;e.tt=0}
+if(e.dU<=0&&nogo(e.x+c*28,e.z+sn*28)){e.dA=ang(e.dA+PI);e.dU=3;e.tt=0}
 const ng=Math.cos(e.dA),nz=Math.sin(e.dA),hz2=Math.abs(ng)>.5,sg2=hz2?Math.sign(ng):Math.sign(nz),pp2=hz2?e.z:e.x,ct2=Math.round((pp2-H)/G)*G+H,er=ct2+3.2*sg2*(e.ov>0?-1:1)-pp2,cr2=cl(er*.1,-.6,.6)*(hz2?sg2:-sg2);
 const s=cl(ang(e.dA+cr2-e.a)*3,-1,1);
 if(e.rv>0){e.rv-=dt;return[-.6,-s]}
