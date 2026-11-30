@@ -32,6 +32,9 @@ function pop(x,z,mt=GRN){for(let i=0;i<8;i++){const o=PM(pg,mt),a=R()*7,v=2+R()*
 function fbStep(f,dt){const o=f.o,p=1-f.l/f.l0,k=Math.exp(-f.dr*dt);f.vx*=k;f.vz*=k;f.vy=f.vy*k-f.g*dt;let y=o.position.y+f.vy*dt;if(y<.25){y=.25;f.vy=-f.vy*.35;f.vx*=.8;f.vz*=.8}o.position.y=y;
 if(f.db)o.scale.setScalar(f.s0*cl((1-p)/.25,0,1));
 else{const u=cl((p-.55)/.45,0,1);o.scale.setScalar(f.s0*(.5+.9*Math.sqrt(Math.min(1,p/.45)))*(1-u*u));const n=FBC.length-1;o.c.copy(FBC[Math.round(cl(p*f.cm+(f.o0||0),0,1)*n)])}}
+/* score for ramming another vehicle: proportional to the impact force (relative speed x reduced mass, f). Only the player's collisions count,
+   with a short cooldown per vehicle so a sustained contact is not counted every frame */
+function collPts(a,b,f){if(!(f>2)||dm||!me||me.dead||me.k==='man'||(a!==me&&b!==me))return;const o=a===me?b:a;if(o.k==='man'||time-(o.cp||-9)<.3)return;o.cp=time;const p=Math.min(150,Math.round((f-2)*2));if(p<1)return;score+=p;$('sc').animate([{transform:'scale(1.35)',color:'#ffd60a'},{transform:'scale(1)',color:'#fff'}],{duration:250});if(p>=30)toast('+'+p+' CRASH','#ffd60a')}
 /* collision sparks: small bright voxels thrown out of the contact point, bouncing on the ground (im = impact speed) */
 const SPM=['#ffffff','#fff1a8','#ffc926','#ff7b00'].map(c=>new THREE.MeshBasicMaterial({color:c}));
 function sparks(x,z,im){if(F.length>600)return;const n=Math.min(16,Math.round(3+im*.9));for(let i=0;i<n;i++){const o=PM(pg,SPM[i%4]),a=R()*2*PI,s=3+R()*Math.min(12,im*.8);o.position.set(x,.5+R()*.6,z);o.scale.setScalar(1);F.push({o,vx:Math.cos(a)*s,vy:2+R()*5,vz:Math.sin(a)*s,l:.25+R()*.35,fb:1,db:1,dr:1.2,g:26,s0:.35+R()*.4})}}
