@@ -1,6 +1,7 @@
 /* Copturbo auth worker: thin proxy between the game and the Firebase Auth REST API (Identity Toolkit).
-   Routes (POST, JSON): /auth/signup, /auth/login, /auth/google, /auth/refresh, /auth/reset
-   Secret: FIREBASE_API_KEY (wrangler secret). Variable: ALLOWED_ORIGINS (comma-separated list). */
+   Also stores each player's progress (money, cars, colors, best score) in a KV namespace, keyed by Firebase uid.
+   Routes (POST, JSON): /auth/signup, /auth/login, /auth/google, /auth/refresh, /auth/reset, /data/load, /data/save
+   Secret: FIREBASE_API_KEY (wrangler secret). Variable: ALLOWED_ORIGINS (comma-separated list). KV binding: SAVES. */
 const IDT='https://identitytoolkit.googleapis.com/v1/accounts:',TOK='https://securetoken.googleapis.com/v1/token',EMAIL=/^[^\s@]{1,64}@[^\s@]{1,255}$/;
 
 const out=(o,s,h)=>new Response(JSON.stringify(o),{status:s||200,headers:Object.assign({'Content-Type':'application/json','Cache-Control':'no-store'},h)});
@@ -14,9 +15,26 @@ async function fb(url,body,form){
 /* same shape for every sign-in route, so the game only has to handle one format */
 const session=d=>({idToken:d.idToken||d.id_token,refreshToken:d.refreshToken||d.refresh_token,expiresIn:+(d.expiresIn||d.expires_in)||3600,uid:d.localId||d.user_id,email:d.email});
 
+/* ===== Player progress ===== */
+const num=(v,max)=>Number.isFinite(+v)?Math.min(max,Math.max(0,Math.floor(+v))):0;
+function clean(d){
+  if(!d||typeof d!=='object')return null;
+  const own=[...new Set((Array.isArray(d.own)?d.own:[]).filter(k=>typeof k==='string'&&/^[a-z]{1,20}$/.test(k)))].slice(0,64),
+  cols=[...new Set((Array.isArray(d.cols)?d.cols:[]).map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<16))].slice(0,16);
+  if(!own.length)own.push('sedan');if(!cols.length)cols.push(0);
+  return{money:num(d.money,1e9),best:num(d.best,1e9),own,car:own.includes(d.car)?d.car:own[0],col:cols.includes(+d.col)?+d.col:cols[0],cols,ts:num(d.ts,8.64e15)}}
+/* best score, cars and colors never go back; money, selected car and color come from the most recent save */
+function merge(old,inc){
+  if(!old)return inc;
+  const base=inc.ts>=old.ts?inc:old,own=[...new Set([...old.own,...inc.own])].slice(0,64),cols=[...new Set([...old.cols,...inc.cols])].slice(0,16);
+  return{money:base.money,best:Math.max(old.best,inc.best),own,car:own.includes(base.car)?base.car:own[0],col:cols.includes(base.col)?base.col:cols[0],cols,ts:Math.max(old.ts,inc.ts)}}
+/* uid of the player owning this Firebase ID token */
+async function who(idToken,key){const d=await fb(IDT+'lookup?key='+key,{idToken}),u=d.users&&d.users[0];
+  if(!u||!u.localId){const e=new Error('INVALID_ID_TOKEN');e.code='INVALID_ID_TOKEN';e.status=401;throw e}return u.localId}
+
 export default{
   async fetch(req,env){
-    const origin=req.headers.get('Origin')||'',allowed=(env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean),
+    const origin=req.headers.get('Origin')||'',allowed=(env.ALLOWED_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{try{return new URL(s).origin}catch(e){return s}}),/* an Origin header never has a path */
     cors={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Access-Control-Max-Age':'86400',Vary:'Origin'};
     /* unknown origin: no CORS headers, so the browser blocks the response */
     if(!allowed.includes(origin))return out({error:'FORBIDDEN_ORIGIN'},403);
@@ -45,6 +63,13 @@ export default{
         /* always answer ok: do not reveal whether an email is registered */
         try{await fb(IDT+'sendOobCode?key='+key,{requestType:'PASSWORD_RESET',email:mail})}catch(e){}
         return out({ok:true},200,cors)}
+      if(path==='/data/load'||path==='/data/save'){
+        if(!env.SAVES)return out({error:'SERVER_NOT_CONFIGURED'},500,cors);
+        if(typeof b.idToken!=='string'||!b.idToken)return out({error:'BAD_REQUEST'},400,cors);
+        const k='save:'+await who(b.idToken,key);let old=null;try{old=clean(JSON.parse(await env.SAVES.get(k)))}catch(e){}
+        if(path==='/data/load')return out({data:old},200,cors);
+        const inc=clean(b.data);if(!inc)return out({error:'BAD_REQUEST'},400,cors);
+        const m=merge(old,inc);await env.SAVES.put(k,JSON.stringify(m));return out({data:m},200,cors)}
       return out({error:'NOT_FOUND'},404,cors)
     }catch(e){return out({error:e.code||'UPSTREAM_ERROR'},e.status||502,cors)}
   }

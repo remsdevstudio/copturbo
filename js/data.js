@@ -39,4 +39,10 @@ const TY={police:{sp:36,tn:1.5,hp:30,w:2.2,l:4.4,m:1,col:'#f5f5f5',pt:20,dis:1},
 let S={money:0,best:0,own:['sedan'],car:'sedan',col:0,cols:[0],zm:100,view:'iso'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pr')||'{}'))}catch(e){}
 S.zm=cl(+S.zm||100,50,200);if(S.view!=='top')S.view='iso';
-const save=()=>{try{localStorage.setItem('pr',JSON.stringify(S))}catch(e){}};
+S.own=(Array.isArray(S.own)?S.own:[]).filter(k=>V[k]);if(!S.own.length)S.own=['sedan'];if(!V[S.car]||!S.own.includes(S.car))S.car=S.own[0];
+S.cols=(Array.isArray(S.cols)?S.cols:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<COLS.length);if(!S.cols.length)S.cols=[0];if(!S.cols.includes(S.col))S.col=S.cols[0];S.money=Math.max(0,+S.money||0);S.best=Math.max(0,+S.best||0);
+/* fields synced to the account (see auth.js): money, cars, colors, best score. cloudHook is set by auth.js. */
+const syncState=()=>({money:S.money,best:S.best,own:S.own,car:S.car,col:S.col,cols:S.cols});
+let syncSig=JSON.stringify(syncState()),cloudHook=null;
+const persist=()=>{try{localStorage.setItem('pr',JSON.stringify(S))}catch(e){}},
+save=()=>{const q=JSON.stringify(syncState());if(q!==syncSig){syncSig=q;S.ts=Date.now();persist();cloudHook&&cloudHook()}else persist()};
