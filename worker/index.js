@@ -1,6 +1,6 @@
 /* Copturbo auth worker: thin proxy between the game and the Firebase Auth REST API (Identity Toolkit).
    Also stores each player's progress (money, cars, colors, best score) in a KV namespace, keyed by Firebase uid.
-   Routes (POST, JSON): /auth/signup, /auth/login, /auth/google, /auth/refresh, /auth/reset, /data/load, /data/save, /data/top
+   Routes (POST, JSON): /auth/signup, /auth/login, /auth/google, /auth/refresh, /auth/reset, /data/load, /data/save, /data/top, /data/name
    Secret: FIREBASE_API_KEY (wrangler secret). Variable: ALLOWED_ORIGINS (comma-separated list). KV binding: SAVES. */
 const IDT='https://identitytoolkit.googleapis.com/v1/accounts:',TOK='https://securetoken.googleapis.com/v1/token',EMAIL=/^[^\s@]{1,64}@[^\s@]{1,255}$/;
 
@@ -28,11 +28,14 @@ function merge(old,inc){
   if(!old)return inc;
   const base=inc.ts>=old.ts?inc:old,own=[...new Set([...old.own,...inc.own])].slice(0,64),cols=[...new Set([...old.cols,...inc.cols])].slice(0,16);
   return{money:base.money,best:Math.max(old.best,inc.best),own,car:own.includes(base.car)?base.car:own[0],col:cols.includes(base.col)?base.col:cols[0],cols,ts:Math.max(old.ts,inc.ts)}}
-/* uid and public display name (Google name, else the part of the email before @) of the player owning this Firebase ID token */
-async function who(idToken,key){const d=await fb(IDT+'lookup?key='+key,{idToken}),u=d.users&&d.users[0];
+/* public name: letters, digits, space . _ - ; 14 characters max */
+const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/ +/g,' ').trim().slice(0,14);
+/* uid and public display name of the player owning this Firebase ID token: the pseudo they chose (KV nick:<uid>), else the Google name, else the part of the email before @ */
+async function who(idToken,key,env){const d=await fb(IDT+'lookup?key='+key,{idToken}),u=d.users&&d.users[0];
   if(!u||!u.localId){const e=new Error('INVALID_ID_TOKEN');e.code='INVALID_ID_TOKEN';e.status=401;throw e}
-  const name=String(u.displayName||(u.email||'').split('@')[0]).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,14)||'Player';
-  return{uid:u.localId,name}}
+  const base=cleanName(u.displayName||(u.email||'').split('@')[0])||'Player';let nick='';
+  if(env&&env.SAVES){try{nick=cleanName(await env.SAVES.get('nick:'+u.localId))}catch(e){}}
+  return{uid:u.localId,name:nick||base,base}}
 /* leaderboard: every save key carries {n:name, b:best score} as KV metadata, so the whole board is one list() away (no read per player); cached 60 s */
 let LB={t:0,v:null};
 async function board(env){
@@ -78,15 +81,26 @@ export default{
         if(!env.SAVES)return out({error:'SERVER_NOT_CONFIGURED'},500,cors);
         let all=await board(env),mine=null;
         if(typeof b.idToken==='string'&&b.idToken){/* the viewer's own row always uses their fresh best score */
-          const w=await who(b.idToken,key);let o=null;try{o=clean(JSON.parse(await env.SAVES.get('save:'+w.uid)))}catch(e){}
+          const w=await who(b.idToken,key,env);let o=null;try{o=clean(JSON.parse(await env.SAVES.get('save:'+w.uid)))}catch(e){}
           const mb=o?o.best:0;all=all.filter(x=>x.u!==w.uid);if(mb>0)all.push({u:w.uid,n:w.name,b:mb});all.sort((a,c)=>c.b-a.b);
           mine={n:w.name,b:mb,r:mb>0?all.filter(x=>x.b>mb).length+1:null}}
         return out({top:all.slice(0,10).map(e=>({n:e.n,b:e.b,r:all.findIndex(x=>x.b===e.b)+1,me:!!mine&&e.n===mine.n&&e.b===mine.b})),me:mine,total:all.length},200,cors)}
+      if(path==='/data/name'){
+        if(!env.SAVES)return out({error:'SERVER_NOT_CONFIGURED'},500,cors);
+        if(typeof b.idToken!=='string'||!b.idToken||typeof b.name!=='string'||b.name.length>100)return out({error:'BAD_REQUEST'},400,cors);
+        const w=await who(b.idToken,key,env),n=cleanName(b.name);
+        if(n&&n.length<2)return out({error:'NAME_TOO_SHORT'},400,cors);
+        /* empty name = back to the default name */
+        if(n)await env.SAVES.put('nick:'+w.uid,n);else await env.SAVES.delete('nick:'+w.uid);
+        const nm=n||w.base,k='save:'+w.uid,v=await env.SAVES.get(k);
+        /* the leaderboard reads the name from the save's metadata: refresh it right away */
+        if(v!==null){let o=null;try{o=clean(JSON.parse(v))}catch(e){}if(o)await env.SAVES.put(k,v,{metadata:{n:nm,b:o.best}})}
+        LB.t=0;return out({name:nm},200,cors)}
       if(path==='/data/load'||path==='/data/save'){
         if(!env.SAVES)return out({error:'SERVER_NOT_CONFIGURED'},500,cors);
         if(typeof b.idToken!=='string'||!b.idToken)return out({error:'BAD_REQUEST'},400,cors);
-        const w=await who(b.idToken,key),k='save:'+w.uid;let old=null;try{old=clean(JSON.parse(await env.SAVES.get(k)))}catch(e){}
-        if(path==='/data/load')return out({data:old},200,cors);
+        const w=await who(b.idToken,key,env),k='save:'+w.uid;let old=null;try{old=clean(JSON.parse(await env.SAVES.get(k)))}catch(e){}
+        if(path==='/data/load')return out({data:old,name:w.name},200,cors);
         const inc=clean(b.data);if(!inc)return out({error:'BAD_REQUEST'},400,cors);
         const m=merge(old,inc);await env.SAVES.put(k,JSON.stringify(m),{metadata:{n:w.name,b:m.best}});return out({data:m},200,cors)}
       return out({error:'NOT_FOUND'},404,cors)

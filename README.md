@@ -49,7 +49,7 @@ When the player is logged in, money, cars, colors and best score are also saved 
 
 ```
 index.html          Page and interface (intro, HUD, menus, garage, wheel, settings)
-assets/             Studio logo shown in the intro screen
+assets/             Studio logo (remsdev studio) shown in the intro screen
 worker/             Cloudflare Worker (Firebase Auth proxy + player progress in KV), deployed separately
 css/style.css       Styles
 js/                 Game code, one file per domain (see the order below)
