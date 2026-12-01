@@ -60,6 +60,7 @@ The files in `js/` are classic scripts that **share the same global scope**. The
 | File | Contents |
 |---|---|
 | `core.js` | Utilities, world generation (roads, biomes, water, solid cells), palette |
+| `leaderboard.js` | Leaderboard popup (🏆 button on the home screen): top 10 and the player's own rank and best score |
 | `data.js` | Vehicles, enemies, player state, local save |
 | `renderer.js` | Renderer, scene, camera, sun and shadow map |
 | `geometry.js` | Materials, geometries, merged voxels |
@@ -83,3 +84,7 @@ The files in `js/` are classic scripts that **share the same global scope**. The
 - Three.js r128 is loaded from cdnjs; no npm dependency.
 - The code is written as classic scripts (no ES modules), so `index.html` can be opened directly from disk.
 - The main menu runs the game in the background with the player's car on autopilot (`ai-traffic.js`).
+
+## Leaderboard
+
+The 🏆 button on the home screen shows the 10 best scores and, below, the logged-in player's rank and best score. The worker keeps each player's name and best score as metadata on their save in KV (`/data/top` reads them all with a single `list`, cached 60 s). The public name is the Google name, otherwise the part of the email before the `@` (14 characters max). Players appear in the board after their next save.
