@@ -147,3 +147,19 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #lgg{display:flex;justify-content:center;min-height:44px}
 #lu{font-size:12px;line-height:1.6;text-align:center;word-break:break-all}
 #lm{font-size:10px;line-height:1.6;min-height:16px;text-align:center}
+
+/* ===== Leaderboard ===== */
+#rk{background:rgba(5,7,16,.6)}
+#rkc{display:flex;flex-direction:column;gap:14px;background:#1b1f2e;padding:22px;margin:auto;width:min(92vw,440px);box-shadow:0 0 0 4px #000,0 0 0 8px #fff,12px 12px 0 8px #0008}
+#rkh{display:flex;align-items:center;justify-content:space-between}#rkh h2{margin:0;font-size:24px;text-shadow:2px 2px 0 #000}
+#rkx{min-width:0;height:46px;font-size:16px;padding:0 14px}
+#rkl,#rkm{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#rkc li{display:flex;align-items:center;gap:10px;padding:10px;font-size:11px;background:#252b45;box-shadow:inset -3px -3px #171c33}
+#rkc li i{flex:none;width:48px;font-style:normal;color:#9aa0b5}
+#rkc li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rkc li b{flex:none;font-weight:400;color:#ffd60a}
+#rkl li:nth-child(1) i{color:#ffd60a}#rkl li:nth-child(2) i{color:#cbd5e1}#rkl li:nth-child(3) i{color:#d97706}
+#rkc li.me{background:#2d3a5e;outline:3px solid #fff}
+#rkc li.em{justify-content:center;background:none;box-shadow:none;font-size:16px}
+#rkm{margin-top:4px;padding:12px;background:#10142a;box-shadow:0 0 0 3px #000}
+#rkm li.g{padding:0;background:none;box-shadow:none}#rkm li.g button{width:100%;font-size:14px;height:52px}
