@@ -10,7 +10,7 @@ async function openRk(){
 if(st!=='menu')return;const q=++rkSeq;$('rk').classList.add('on');$('rkl').innerHTML='<li class="em">…</li>';$('rkm').innerHTML='';
 try{if(AU&&sDirty)await cflush();const t=AU?await authToken():null;if(AU&&!t)throw 0;
 const d=await api('/data/top',t?{idToken:t}:{});if(q===rkSeq)rkRender(d)}
-catch(e){if(q===rkSeq){$('rkl').innerHTML='<li class="em">⚠</li>';$('rkm').innerHTML=''}}}
+catch(e){if(q===rkSeq){$('rkl').innerHTML='<li class="em"><svg class=\"ic\"><use href=\"#i-warn\"/></svg></li>';$('rkm').innerHTML=''}}}
 function closeRk(){rkSeq++;$('rk').classList.remove('on');document.activeElement&&document.activeElement.blur()}
 $('rkb').onclick=openRk;$('rkx').onclick=closeRk;$('rk').onclick=e=>{if(e.target===$('rk'))closeRk()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('rk').classList.contains('on'))closeRk()});
