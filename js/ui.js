@@ -4,7 +4,7 @@ function show(id){const prev=scr,anim=ready&&prev!==id,ps=[...document.querySele
 ps.forEach(p=>{p.classList.remove('on','sin','sout');p.style.removeProperty('--d')});
 const nin=id?$(id):null,nout=prev?$(prev):null;if(nin)nin.classList.add('on');
 if(anim){if(nin){nin.style.setProperty('--d',d);nin.classList.add('sin')}if(nout&&nout!==nin){nout.style.setProperty('--d',d);nout.classList.add('sout')}trT=setTimeout(()=>ps.forEach(p=>{p.classList.remove('sin','sout');p.style.removeProperty('--d')}),600)}
-const pl=id==='';$('hud').style.display=$('hp').style.display=pl?'flex':'none';$('pv').style.display=pl?'block':'none';$('cog').style.display=pl?'flex':'none';$('bf').style.display=pl?'flex':'none';$('set').classList.remove('on');scr=id;gOn=id==='g'||id==='w';if(!pl)$('ox').style.display='none'}
+const pl=id==='';$('hud').style.display=$('hp').style.display=pl?'flex':'none';$('pv').style.display=pl?'block':'none';$('cog').style.display=pl?'flex':'none';$('bf').style.display=pl?'flex':'none';$('set').classList.remove('on');scr=id;gOn=id==='g'||id==='w';if(!pl)$('ox').style.display='none';window.tcShow&&tcShow()}
 const VK=Object.keys(V),PRICE=500,DUP=250,RN=['Common','Rare','Epic','Legendary'];
 let gOn=0,busy=0,popOn=0,P1,P2,scr='',rot=0;
 /* garage preview: isometric orthographic camera (same angle as the game), framed on each car; drag to rotate the car (no zoom) */
@@ -73,7 +73,9 @@ function tgSet(){if(st==='play'){st='pause';shake=0;setUI();$('set').classList.a
 $('cog').onclick=tgSet;$('so').onclick=tgSet;$('sq').onclick=()=>{save();menu()};
 $('zr').oninput=e=>{S.zm=+e.target.value;rs();setUI();save()};$('zr').onchange=()=>$('zr').blur();
 $('v0').onclick=()=>{S.view='iso';setUI();save();$('v0').blur()};$('v1').onclick=()=>{S.view='top';setUI();save();$('v1').blur()};
+/* E key and mobile car button: exit the vehicle; on foot, go steal the nearest car (or cancel) */
+function act(){if(st!=='play')return;if(me.k==='man'){me.tg=me.tg?null:near}
+else{const a=me.a+PI/2,c=me;const mn=body('man',c.x+Math.cos(a)*(c.w/2+1.2),c.z+Math.sin(a)*(c.w/2+1.2),{a,l:.1,w:1,r:.5,m:.2,hp:20,sp:7,col:'#e63946'});c.ai='park';c.k='civ';me=mn}}
 onkeydown=e=>{if(e.target.tagName==='INPUT')return;const k=e.key.toLowerCase();keys[k]=1;if(k==='escape'&&!e.repeat&&(st==='play'||st==='pause'))tgSet();if(k===' '||k.startsWith('arrow'))e.preventDefault();if(gOn&&!e.repeat){if(k==='escape')popOn?closePop():busy||(scr==='w'?(rg(),show('g')):menu());else if(k==='enter'||k===' ')popOn?closePop():scr==='w'&&spin()}
-if(k==='e'&&st==='play'){if(me.k==='man'){me.tg=me.tg?null:near}
-else{const a=me.a+PI/2,c=me;const mn=body('man',c.x+Math.cos(a)*(c.w/2+1.2),c.z+Math.sin(a)*(c.w/2+1.2),{a,l:.1,w:1,r:.5,m:.2,hp:20,sp:7,col:'#e63946'});c.ai='park';c.k='civ';me=mn}}};
+if(k==='e')act()};
 onkeyup=e=>{if(e.target.tagName!=='INPUT')keys[e.key.toLowerCase()]=0};
