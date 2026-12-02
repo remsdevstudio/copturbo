@@ -61,7 +61,7 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 
 /* ===== Roulette & simplified garage ===== */
 #gb{width:auto}
-.st span{width:80px}
+.st span{flex:none;width:11ch}
 #w{gap:22px}
 #wm{font-size:16px;color:#ffd60a;text-shadow:2px 2px 0 #000}
 #wh{position:relative;width:min(340px,80vw);aspect-ratio:1;margin-top:18px}
@@ -82,7 +82,7 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #gi{display:flex;flex-direction:column;gap:8px;min-width:0}
 #gr #gn,#gr #gs{width:100%}
 #gr .gn{flex-wrap:wrap;gap:2px 8px;font-size:14px}
-#gk{flex-wrap:nowrap;gap:5px;justify-content:flex-start;max-width:none;width:100%}#gk .k{flex:1 1 0;min-width:0;max-width:28px;width:auto;height:auto;aspect-ratio:1}
+#gk{flex-wrap:wrap;gap:8px;justify-content:flex-start;max-width:none;width:100%}#gk .k{flex:none;width:28px;height:28px;aspect-ratio:auto}
 #gl{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;background:#1b1f2e;padding:10px;box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
 #cc{font-size:10px}
 #col{flex:1;min-height:0;width:100%;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(84px,1fr);align-content:start;overflow-y:auto;scrollbar-width:thin;gap:8px}
@@ -94,7 +94,7 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 @media(orientation:portrait){#g{--ph:clamp(70px,22vh,230px)}#gb{flex-direction:column;gap:16px}#gr{width:100%;flex-direction:row;align-items:center;align-self:stretch}#gr #gp{flex:none;width:min(50%,calc(var(--ph)*1.739))}#gi{flex:1}#col{grid-template-columns:repeat(4,1fr)}}
 /* roulette & popup adapted to the height */
 #w{gap:16px}
-#wh{width:max(150px,min(340px,80vw,calc(100vh - 240px)))}
+#wh{width:max(150px,min(340px,80vw,calc(100vh - 290px)))}
 #qc{padding:16px;gap:8px}
 #qw{width:max(180px,min(var(--w),calc((100vh - 340px)*1.739)))}
 #m{background:rgba(24,50,130,.5)}#bs{text-shadow:2px 2px 0 #000}
@@ -175,3 +175,9 @@ button{display:inline-flex;align-items:center;justify-content:center;gap:10px;li
 #cog .ic{width:32px;height:32px}
 #qa .ic{width:32px;height:32px}
 #rkl .em .ic,#rkl li.em .ic{width:32px;height:32px}
+
+/* ===== Roulette legend & compact stat labels ===== */
+#wl{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;max-width:min(94vw,460px);font-size:9px;line-height:1.4;text-shadow:2px 2px 0 #000}
+#wl span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#wl i{flex:none;width:12px;height:12px;box-shadow:0 0 0 2px #000}
+@media(orientation:portrait){#gi .st{font-size:8px;gap:6px}}
