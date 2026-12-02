@@ -14,7 +14,7 @@ function logout(){if(sDirty)cflush();AU=null;asave();rl()}
 async function authToken(){if(!AU)return null;if(Date.now()<AU.exp-60000)return AU.idToken;
 try{setAU(Object.assign({email:AU.email},await api('/auth/refresh',{refreshToken:AU.refreshToken})));return AU.idToken}catch(e){if(e.message!=='NETWORK')logout();return null}}
 function msg(t,ok){const m=$('lm');m.textContent=t;m.style.color=ok?'#4ade80':'#f87171'}
-function rl(){$('lgb').textContent=AU?'👤 '+(AU.name||AU.email):'LOGIN';$('lg').classList.toggle('in',!!AU);$('lu').textContent=AU?AU.email:'';if(AU&&document.activeElement!==$('ln'))$('ln').value=AU.name||''}
+function rl(){const b=$('lgb'),t=document.createElement('span');t.textContent=AU?(AU.name||AU.email):'LOGIN';b.innerHTML='<svg class="ic"><use href="#i-user"/></svg>';b.appendChild(t);$('lg').classList.toggle('in',!!AU);$('lu').textContent=AU?AU.email:'';if(AU&&document.activeElement!==$('ln'))$('ln').value=AU.name||''}
 /* pseudo shown on the leaderboard; empty = default name (Google name or email prefix) */
 async function saveName(){if(!AU||abusy)return;const n=$('ln').value.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/ +/g,' ').trim().slice(0,14);$('ln').value=n;abusy=1;msg('…',1);
 try{const t=await authToken();if(!t)throw new Error('NETWORK');const d=await api('/data/name',{idToken:t,name:n});AU.name=d.name;asave();rl();msg('✓',1)}catch(e){msg(AERR[e.message]||'Error: '+e.message)}abusy=0}

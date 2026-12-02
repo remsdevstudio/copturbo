@@ -62,7 +62,6 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 /* ===== Roulette & simplified garage ===== */
 #gb{width:auto}
 .st span{width:80px}
-.wi{display:block;width:34px;height:34px;border-radius:50%;background:radial-gradient(#ffd60a 0 16%,#000 17% 22%,transparent 23%),repeating-conic-gradient(#c1121f 0 12.5%,#111 0 25%);box-shadow:0 0 0 3px #000}
 #w{gap:22px}
 #wm{font-size:16px;color:#ffd60a;text-shadow:2px 2px 0 #000}
 #wh{position:relative;width:min(340px,80vw);aspect-ratio:1;margin-top:18px}
@@ -76,7 +75,6 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #gh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
 #gh .r{flex-wrap:nowrap;gap:12px}
 #gh button{height:46px;min-width:56px;font-size:16px;padding:0 14px}
-#gh .wi{width:26px;height:26px}
 #gw{display:flex;align-items:center;gap:10px;white-space:nowrap}#gw span{font-size:12px}
 #gb{flex:1;min-height:0;display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:20px;width:auto;padding:0;background:none;box-shadow:none}
 #gr{flex:none;align-self:flex-start;width:calc(var(--ph)*1.739 + 24px);display:flex;flex-direction:column;align-items:stretch;gap:8px;background:#1b1f2e;padding:12px;box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
@@ -137,7 +135,8 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 @keyframes intro-in{from{opacity:0}to{opacity:1}}
 
 /* ===== Account: login button and popup ===== */
-#lgb{position:absolute;top:16px;right:16px;min-width:0;height:46px;max-width:min(60vw,340px);padding:0 14px;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lgb{position:absolute;top:16px;right:16px;min-width:0;height:46px;max-width:min(60vw,340px);padding:0 14px;font-size:12px;gap:10px;overflow:hidden;white-space:nowrap}
+#lgb span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #lg{background:rgba(5,7,16,.6)}
 #lb{display:flex;flex-direction:column;gap:14px;background:#1b1f2e;padding:22px;margin:auto;width:min(92vw,400px);box-shadow:0 0 0 4px #000,0 0 0 8px #fff,12px 12px 0 8px #0008}
 #lh{display:flex;align-items:center;justify-content:space-between}#lh h2{margin:0;font-size:16px;color:#ffd60a;text-shadow:2px 2px 0 #000}
@@ -167,3 +166,12 @@ button:hover{background:#ffd60a}button:active{transform:translateY(3px)}
 #rkc li.em{justify-content:center;background:none;box-shadow:none;font-size:16px}
 #rkm{margin-top:4px;padding:12px;background:#10142a;box-shadow:0 0 0 3px #000}
 #rkm li.g{padding:0;background:none;box-shadow:none}#rkm li.g button{width:100%;font-size:14px;height:52px}
+
+/* ===== Pixel-art icons (16x16 grid, 2x scale = crisp) — buttons center their content ===== */
+button{display:inline-flex;align-items:center;justify-content:center;gap:10px;line-height:1}
+.ic{display:block;flex:none;width:32px;height:32px;shape-rendering:crispEdges;image-rendering:pixelated;pointer-events:none}
+#play .ic,#gar .ic,#rkb .ic,#re .ic,#ho .ic,#so .ic,#qo .ic,#rkh .ic{width:48px;height:48px}
+#rkh h2{display:flex;align-items:center}
+#cog .ic{width:32px;height:32px}
+#qa .ic{width:32px;height:32px}
+#rkl .em .ic,#rkl li.em .ic{width:32px;height:32px}
