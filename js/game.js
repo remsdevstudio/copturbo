@@ -3,9 +3,9 @@ function step(dt){const fz=st==='dying'||st==='over';time+=dt;if(dm)me.hp=me.mx;
 if(fz){}else if(me.k==='man'){let tg=me.tg;if(tg&&tg.dead)tg=me.tg=null;
 if(me.sw){me.wt=(me.wt||0)+dt;if(me.wt>=10)me.hp=0;const sh=shore(me.x,me.z);if(sh)me.a+=cl(ang(Math.atan2(sh[1]-me.z,sh[0]-me.x)-me.a),-1,1)*10*dt}
 else{me.wt=0;if(tg){me.a+=cl(ang(Math.atan2(tg.z-me.z,tg.x-me.x)-me.a),-1,1)*12*dt;if(pts(tg).some(p=>Math.hypot(p[0]-me.x,p[1]-me.z)<tg.r+me.r+.3))enter(tg)}
-else me.a+=((K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0))*3*dt}
+else me.a+=cl((K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0)+joy.x,-1,1)*3*dt}
 if(me.k==='man'){const sp=me.sw?4.5:(tg?13:11)*runB;me.vx=Math.cos(me.a)*sp;me.vz=Math.sin(me.a)*sp}}
-else if(dm){const q=demoCtl(dt);drive(me,q[0],q[1],0,dt)}else drive(me,(K('arrowup','w','z')?1:0)-(K('arrowdown','s')?1:0),(K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0),keys[' '],dt);
+else if(dm){const q=demoCtl(dt);drive(me,q[0],q[1],0,dt)}else drive(me,cl((K('arrowup','w','z')?1:0)-(K('arrowdown','s')?1:0)+joy.y,-1,1),cl((K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0)+joy.x,-1,1),keys[' '],dt);
 for(const e of E){if(e===me)continue;if(fz){e.vx=e.vz=0;continue}if(e.sk){e.vx*=Math.exp(-2*dt);e.vz*=Math.exp(-2*dt);continue}if(fzT>0&&(e.en||e.of)){e.vx=e.vz=0;if(!e.ice)ice(e);continue}if(e.ice)unice(e);if(e.en)aiE(e,dt);else if(e.of)aiOff(e,dt);else if(e.sup)aiSup(e,dt);else if(e.ai==='drive'){const q=laneAI(e,dt,e.cr||11);drive(e,q[0],q[1],0,dt)}else drive(e,0,0,1,dt);e.hc-=dt}
 for(const e of E){e.x+=e.vx*dt;e.z+=e.vz*dt}
 for(const e of E){if(e.fly||e.dead||fz)continue;const w=water(e.x,e.z);
@@ -25,7 +25,7 @@ if(got){S.money+=5*got;save();$('mo').animate([{transform:'scale(1.4)',color:'#4
 near=null;if(me.k==='man'){let bd=30;for(const e of E)if(e.k!=='man'&&!e.fly&&Math.hypot(e.vx,e.vz)<2.5&&!e.sk){const d=Math.hypot(me.x-e.x,me.z-e.z);if(d<bd){bd=d;near=e}}}
 if(me.hp<=0&&!me.dead)die(me)}
 function over(){st='over';S.best=Math.max(S.best,Math.floor(score));save();$('os').textContent=Math.floor(score);show('o')}
-let sl=0,bfS='';function hud(){bfHud();const L=lvl();$('ox').style.display=me.sw?'block':'none';$('oxb').style.width=cl(1-(me.wt||0)/10,0,1)*100+'%';$('sc').textContent=Math.floor(score);$('mo').textContent='$'+S.money;$('hb').style.width=cl(me.hp/me.mx,0,1)*100+'%';[...$('pv').children].forEach((c,i)=>c.className=i<pv?'':'x');
+let sl=0,bfS='';function hud(){bfHud();window.tcUpd&&tcUpd();const L=lvl();$('ox').style.display=me.sw?'block':'none';$('oxb').style.width=cl(1-(me.wt||0)/10,0,1)*100+'%';$('sc').textContent=Math.floor(score);$('mo').textContent='$'+S.money;$('hb').style.width=cl(me.hp/me.mx,0,1)*100+'%';[...$('pv').children].forEach((c,i)=>c.className=i<pv?'':'x');
 const s=$('sir');if(sl!=L){sl=L;s.innerHTML=L>=10?'👽👽👽👽👽':Array(L).fill('<div class="d"></div>').join('')}
 if(L<10)[...s.children].forEach((d,i)=>d.style.background=(i+Math.floor(time*4))%2?'#e63946':'#3b82f6')}
 function render(dt){if(me&&me.mesh)me.mesh.visible=!(pvi>0&&Math.floor(time*14)%2);for(const e of E){if(e.fly)flyAlt(e,dt);e.mesh.position.set(e.x,e.fly?e.alt:-(e.skt||0)*.8-(e.sw?1.1:0),e.z);e.mesh.rotation.y=-e.a;if(e.mesh.rot&&!e.ice)e.mesh.rot.rotation.y=time*25;if(e.mesh.trot&&!e.ice)e.mesh.trot.rotation.z=time*35;if(e.mesh.rig)anim(e,dt);
