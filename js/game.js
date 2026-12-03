@@ -3,9 +3,9 @@ function step(dt){const fz=st==='dying'||st==='over';time+=dt;if(dm)me.hp=me.mx;
 if(fz){}else if(me.k==='man'){let tg=me.tg;if(tg&&tg.dead)tg=me.tg=null;
 if(me.sw){me.wt=(me.wt||0)+dt;if(me.wt>=10)me.hp=0;const sh=shore(me.x,me.z);if(sh)me.a+=cl(ang(Math.atan2(sh[1]-me.z,sh[0]-me.x)-me.a),-1,1)*10*dt}
 else{me.wt=0;if(tg){me.a+=cl(ang(Math.atan2(tg.z-me.z,tg.x-me.x)-me.a),-1,1)*12*dt;if(pts(tg).some(p=>Math.hypot(p[0]-me.x,p[1]-me.z)<tg.r+me.r+.3))enter(tg)}
-else me.a+=cl((K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0)+joy.x,-1,1)*3*dt}
+else{const ja=joyAng();me.a+=ja===null?((K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0))*3*dt:cl(ang(ja-me.a),-8*dt,8*dt)}}
 if(me.k==='man'){const sp=me.sw?4.5:(tg?13:11)*runB;me.vx=Math.cos(me.a)*sp;me.vz=Math.sin(me.a)*sp}}
-else if(dm){const q=demoCtl(dt);drive(me,q[0],q[1],0,dt)}else drive(me,cl((K('arrowup','w','z')?1:0)-(K('arrowdown','s')?1:0)+joy.y,-1,1),cl((K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0)+joy.x,-1,1),keys[' '],dt);
+else if(dm){const q=demoCtl(dt);drive(me,q[0],q[1],0,dt)}else{const q=joyDrive(me);drive(me,q?q[0]:(K('arrowup','w','z')?1:0)-(K('arrowdown','s')?1:0),q?q[1]:(K('arrowright','d')?1:0)-(K('arrowleft','a','q')?1:0),keys[' '],dt)}
 for(const e of E){if(e===me)continue;if(fz){e.vx=e.vz=0;continue}if(e.sk){e.vx*=Math.exp(-2*dt);e.vz*=Math.exp(-2*dt);continue}if(fzT>0&&(e.en||e.of)){e.vx=e.vz=0;if(!e.ice)ice(e);continue}if(e.ice)unice(e);if(e.en)aiE(e,dt);else if(e.of)aiOff(e,dt);else if(e.sup)aiSup(e,dt);else if(e.ai==='drive'){const q=laneAI(e,dt,e.cr||11);drive(e,q[0],q[1],0,dt)}else drive(e,0,0,1,dt);e.hc-=dt}
 for(const e of E){e.x+=e.vx*dt;e.z+=e.vz*dt}
 for(const e of E){if(e.fly||e.dead||fz)continue;const w=water(e.x,e.z);

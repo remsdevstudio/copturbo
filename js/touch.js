@@ -1,5 +1,13 @@
 /* Copturbo — Touch controls: pixel joystick (left), car button (right: get in / out), page scroll lock, size adapted to the screen */
-var joy={x:0,y:0};
+var joy={x:0,y:0},jrv=0;
+/* joystick direction -> world heading (null when idle); screen up = world (-1,-1) in isometric view, -z in top-down view */
+function joyAng(){if(!joy.x&&!joy.y)return null;const t=S.view==='top',k=Math.SQRT1_2;return Math.atan2(t?-joy.y:-(joy.x+joy.y)*k,t?joy.x:(joy.x-joy.y)*k)}
+/* car: steer toward the joystick direction, reversing when the target is mostly behind. Returns [throttle, steer] or null when idle */
+function joyDrive(e){const g=Math.hypot(joy.x,joy.y);if(!g){jrv=0;return null}
+const t=joyAng(),er=Math.abs(ang(t-e.a));jrv=jrv?er>1.2:er>1.9;
+const vf=e.vx*Math.cos(e.a)+e.vz*Math.sin(e.a),tn=e.tn||1,sm=cl(21.4*Math.sqrt(tn)/Math.max(Math.abs(vf),1),.2,1),
+s=cl(ang(t-(jrv?e.a+PI:e.a))*2.5,-sm,sm);
+return[(jrv?-1:1)*Math.max(g,.3),jrv?-s:s]}
 (()=>{
 const tc=$('tc'),jz=$('jz'),jw=$('jw'),jk=$('jk'),cb=$('cb'),DZ=.12;
 let touch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(hover:hover)').matches),pid=null,cx=0,cy=0;
