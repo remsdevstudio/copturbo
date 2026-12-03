@@ -26,7 +26,7 @@ To publish with GitHub Pages: *Settings → Pages →* branch `main`, folder `/ 
 | E | Exit the vehicle; on foot, aim at the nearest car to steal it |
 | Esc | Pause and settings |
 
-**Touch screens** (detected automatically): a pixel joystick bottom-left (accelerate / brake / steer, on foot: left–right to turn) and a car button bottom-right (same as E: exit the vehicle, or steal the nearest car). Page scrolling and pinch-zoom are locked, and the controls scale with the screen size and respect device safe areas.
+**Touch screens** (detected automatically): a pixel joystick bottom-left (direction-based: the vehicle turns, and reverses if needed, to head where the stick points; on foot, the character turns toward the stick) and a car button bottom-right (same as E: exit the vehicle, or steal the nearest car). Page scrolling and pinch-zoom are locked, and the controls scale with the screen size and respect device safe areas.
 
 ## Progression
 
