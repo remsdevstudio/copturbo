@@ -98,3 +98,8 @@ The 🏆 button on the home screen shows the 10 best scores and, below, the logg
 - **Guests** keep the old local behaviour; their progress is set aside while logged in and restored on log out.
 - Limits live in `LIM`, `MT` and `crates()` at the top of the rules section of `worker/index.js`; the `fl` field of a save counts the runs that had to be clamped (visible in the KV dashboard).
 - Optional secret `RUN_SECRET` (`npx wrangler secret put RUN_SECRET`); without it the run tokens are signed with `FIREBASE_API_KEY`. Redeploy the worker after updating.
+
+## Police on foot and airstrikes
+
+- Officers who get out of their car now run after the player (line of sight, otherwise A* path) as soon as he is more than ~17 units away, and stop to shoot once within ~10. They never walk into water or walls and run slightly slower than the player on foot (speed `sp` in `dismount()`, `js/spawn.js`), so only a vehicle really outruns them. They shoot less accurately while running.
+- A player nobody can reach (island, walled-in spot, standing still) is bombed: after `max(9, 24 - 1.6 * level)` seconds without taking damage (and not before 25 s of play), a bomber helicopter flies over and drops bombs on red markers that fill up in 1.3 s before the blast (radius 6.5). The aim only partly leads a moving target: standing still or crawling gets hit, driving fast dodges. A bomber drops 4 to 9 bombs, then leaves; the next one comes after at least 14 s if the player is still untouched. Everything is in `airStep`, `aiBomb` and `bombHit` (`js/spawn.js`). Bombs also hurt cars and officers nearby.
