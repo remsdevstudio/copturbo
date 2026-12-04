@@ -36,11 +36,15 @@ rocketcar:{n:'Rocket Car',sp:55,hp:45,w:2,l:5.2,m:.7,p:8000,r:3,ac:1.7,tn:.8}};
 for(const k in V)V[k]=Object.assign({ac:1,tn:1},V[k]);
 const VKS=Object.keys(V),pickV=()=>{const w=VKS.map(k=>[6,4,2,1][V[k].r]);let q=R()*w.reduce((a,b)=>a+b);for(let i=0;i<VKS.length;i++){q-=w[i];if(q<=0)return VKS[i]}return VKS[0]};
 const TY={police:{sp:36,tn:1.5,hp:30,w:2.2,l:4.4,m:1,col:'#f5f5f5',pt:20,dis:1},swat:{sp:37,tn:1.6,hp:60,w:2.6,l:5,m:2,col:'#1c1f26',pt:40,ram:1},humvee:{sp:30,tn:1.3,hp:90,w:2.8,l:5.2,m:2,col:'#6b7a3a',pt:60},heli:{sp:22,hp:50,w:3,l:5,m:1,fly:1,col:'#2b3a55',pt:80},tank:{sp:10,hp:300,w:3.6,l:6.4,m:6,col:'#4a5a2a',shoot:1,pt:200},ufo:{sp:24,hp:120,w:4,l:4,m:1,fly:1,shoot:1,col:'#9aa4b5',pt:300}};
-let S={money:0,best:0,own:['sedan'],car:'sedan',col:0,cols:[0],zm:100,view:'iso'};
+/* missions: one $50 and one $100 slot, each a goal reached within a single run (cp: crash points, stl: cars stolen, kl: enemy vehicles destroyed, sc: score).
+   Same table as worker/index.js (the server decides the payout for accounts). MI: icon of each goal. */
+const MIS=[[{k:'cp',n:200},{k:'stl',n:3},{k:'kl',n:8},{k:'sc',n:600}],[{k:'cp',n:600},{k:'stl',n:7},{k:'kl',n:20},{k:'sc',n:1500}]],MR=[50,100],MI={cp:'💥',stl:'🚗',kl:'🎯',sc:'★'};
+let S={money:0,best:0,own:['sedan'],car:'sedan',col:0,cols:[0],mi:[0,0],zm:100,view:'iso'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('pr')||'{}'))}catch(e){}
-S.zm=cl(+S.zm||100,50,200);if(S.view!=='top')S.view='iso';
+function fixS(){S.zm=cl(+S.zm||100,50,200);if(S.view!=='top')S.view='iso';
 S.own=(Array.isArray(S.own)?S.own:[]).filter(k=>V[k]);if(!S.own.length)S.own=['sedan'];if(!V[S.car]||!S.own.includes(S.car))S.car=S.own[0];
-S.cols=(Array.isArray(S.cols)?S.cols:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<COLS.length);if(!S.cols.length)S.cols=[0];if(!S.cols.includes(S.col))S.col=S.cols[0];S.money=Math.max(0,+S.money||0);S.best=Math.max(0,+S.best||0);
+S.cols=(Array.isArray(S.cols)?S.cols:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<COLS.length);if(!S.cols.length)S.cols=[0];if(!S.cols.includes(S.col))S.col=S.cols[0];S.money=Math.max(0,+S.money||0);S.best=Math.max(0,+S.best||0);S.mi=[0,1].map(j=>{const v=Array.isArray(S.mi)?+S.mi[j]:0;return Number.isInteger(v)&&v>=0&&v<MIS[j].length?v:0})}
+fixS();
 /* fields synced to the account (see auth.js): money, cars, colors, best score. cloudHook is set by auth.js. */
 const syncState=()=>({money:S.money,best:S.best,own:S.own,car:S.car,col:S.col,cols:S.cols});
 let syncSig=JSON.stringify(syncState()),cloudHook=null;

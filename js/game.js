@@ -21,11 +21,11 @@ for(const f of F){if(f.l0===undefined)f.l0=f.l;f.o.position.x+=f.vx*dt;f.o.posit
 if(!dm&&!fz){supStep(dt);if(R()<dt*2)spEn();if(BL.length<18&&R()<dt*.6)spBill()}
 {let got=0;for(const b of BL){b.o.rotation.y=time*2+b.p;b.o.position.y=.55+Math.sin(time*4+b.p)*.12;const d=Math.hypot(me.x-b.x,me.z-b.z);
 if(!me.dead&&!dm&&d<me.r+1.6){got++;pop(b.x,b.z);sc.remove(b.o);b.l=0}else if(d>140){sc.remove(b.o);b.l=0}}
-if(got){S.money+=5*got;save();$('mo').animate([{transform:'scale(1.4)',color:'#4ade80'},{transform:'scale(1)',color:'#fff'}],{duration:250})}BL=BL.filter(b=>b.l!==0)}if(!fz&&E.filter(e=>e.k==='civ').length<14&&R()<dt*2)spCiv(70*cl(80/S.zm,1,1.5),105*cl(80/S.zm,1,1.5));
+if(got){earn(5*got,'bi',got);$('mo').animate([{transform:'scale(1.4)',color:'#4ade80'},{transform:'scale(1)',color:'#fff'}],{duration:250})}BL=BL.filter(b=>b.l!==0)}if(!fz&&E.filter(e=>e.k==='civ').length<14&&R()<dt*2)spCiv(70*cl(80/S.zm,1,1.5),105*cl(80/S.zm,1,1.5));
 near=null;if(me.k==='man'){let bd=30;for(const e of E)if(e.k!=='man'&&!e.fly&&Math.hypot(e.vx,e.vz)<2.5&&!e.sk){const d=Math.hypot(me.x-e.x,me.z-e.z);if(d<bd){bd=d;near=e}}}
 if(me.hp<=0&&!me.dead)die(me)}
-function over(){st='over';S.best=Math.max(S.best,Math.floor(score));save();$('os').textContent=Math.floor(score);show('o')}
-let sl=0,bfS='';function hud(){bfHud();window.tcUpd&&tcUpd();const L=lvl();$('ox').style.display=me.sw?'block':'none';$('oxb').style.width=cl(1-(me.wt||0)/10,0,1)*100+'%';$('sc').textContent=Math.floor(score);$('mo').textContent='$'+S.money;$('hb').style.width=cl(me.hp/me.mx,0,1)*100+'%';[...$('pv').children].forEach((c,i)=>c.className=i<pv?'':'x');
+function over(){st='over';runEnd();$('os').textContent=Math.floor(score);show('o')}
+let sl=0,bfS='';function hud(){bfHud();window.tcUpd&&tcUpd();const L=lvl();$('ox').style.display=me.sw?'block':'none';$('oxb').style.width=cl(1-(me.wt||0)/10,0,1)*100+'%';$('sc').textContent=Math.floor(score);$('mo').textContent='$'+(S.money+pend());miTick();$('hb').style.width=cl(me.hp/me.mx,0,1)*100+'%';[...$('pv').children].forEach((c,i)=>c.className=i<pv?'':'x');
 const s=$('sir');if(sl!=L){sl=L;s.innerHTML=L>=10?'👽👽👽👽👽':Array(L).fill('<div class="d"></div>').join('')}
 if(L<10)[...s.children].forEach((d,i)=>d.style.background=(i+Math.floor(time*4))%2?'#e63946':'#3b82f6')}
 function render(dt){if(me&&me.mesh)me.mesh.visible=!(pvi>0&&Math.floor(time*14)%2);for(const e of E){if(e.fly)flyAlt(e,dt);e.mesh.position.set(e.x,e.fly?e.alt:-(e.skt||0)*.8-(e.sw?1.1:0),e.z);e.mesh.rotation.y=-e.a;if(e.mesh.rot&&!e.ice)e.mesh.rot.rotation.y=time*25;if(e.mesh.trot&&!e.ice)e.mesh.trot.rotation.z=time*35;if(e.mesh.rig)anim(e,dt);

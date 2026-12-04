@@ -4,7 +4,7 @@ function show(id){const prev=scr,anim=ready&&prev!==id,ps=[...document.querySele
 ps.forEach(p=>{p.classList.remove('on','sin','sout');p.style.removeProperty('--d')});
 const nin=id?$(id):null,nout=prev?$(prev):null;if(nin)nin.classList.add('on');
 if(anim){if(nin){nin.style.setProperty('--d',d);nin.classList.add('sin')}if(nout&&nout!==nin){nout.style.setProperty('--d',d);nout.classList.add('sout')}trT=setTimeout(()=>ps.forEach(p=>{p.classList.remove('sin','sout');p.style.removeProperty('--d')}),600)}
-const pl=id==='';$('hud').style.display=$('hp').style.display=pl?'flex':'none';$('pv').style.display=pl?'block':'none';$('cog').style.display=pl?'flex':'none';$('bf').style.display=pl?'flex':'none';$('set').classList.remove('on');scr=id;gOn=id==='g'||id==='w';if(!pl)$('ox').style.display='none';window.tcShow&&tcShow()}
+const pl=id==='';$('hud').style.display=$('hp').style.display=pl?'flex':'none';$('pv').style.display=pl?'block':'none';$('cog').style.display=pl?'flex':'none';$('bf').style.display=$('mi').style.display=pl?'flex':'none';$('set').classList.remove('on');scr=id;gOn=id==='g'||id==='w';if(!pl)$('ox').style.display='none';window.tcShow&&tcShow()}
 const VK=Object.keys(V),PRICE=500,DUP=250,RN=['Common','Rare','Epic','Legendary'];
 let gOn=0,busy=0,popOn=0,P1,P2,scr='',rot=0;
 /* garage preview: isometric orthographic camera (same angle as the game), framed on each car; drag to rotate the car (no zoom) */
@@ -31,10 +31,13 @@ if(!TR){TR=new THREE.WebGLRenderer({antialias:false,alpha:true,preserveDrawingBu
 const v=V[k],m=mkMesh('car',COLS[S.col],v.l,v.w,k),hw=.5*(v.l+v.w)*.85+.5,hh=hw*.75;TS.add(m);
 Object.assign(TC,{left:-hw,right:hw,top:hh,bottom:-hh});TC.updateProjectionMatrix();TC.position.set(20,20,20);TC.lookAt(0,.8,0);TR.render(TS,TC);
 const u=TR.domElement.toDataURL();TS.remove(m);m.traverse(o=>{if(o.isMesh){o.geometry.dispose()}});return TB[k]=u}
+let cbz=0;
+/* color purchase ($100): an account buys it on the server, a guest locally */
+async function buyCol(i){if(S.money<100||cbz)return;cbz=1;try{if(AU){const t=await authToken();if(!t)throw 0;adopt((await api('/shop/color',{idToken:t,i})).data)}else{S.money-=100;S.cols.push(i);S.col=i;save()}}catch(e){}cbz=0;rg()}
 function rg(){const k=S.car,v=V[k];$('gm').textContent='$ '+S.money;
 $('gn').innerHTML=`${v.n}<small>✓ equipped</small>`;$('gs').innerHTML=stats(k);
 $('gk').innerHTML='';COLS.forEach((c,i)=>{const d=document.createElement('div');d.className='k'+(S.col===i?' s':'')+(S.cols.includes(i)?'':' x');d.style.background=c;
-d.onclick=()=>{if(!S.cols.includes(i)){if(S.money<100)return;S.money-=100;S.cols.push(i)}S.col=i;save();rg()};$('gk').appendChild(d)});
+d.onclick=()=>{if(S.cols.includes(i)){S.col=i;save();rg()}else buyCol(i)};$('gk').appendChild(d)});
 $('cc').textContent=`COLLECTION ${S.own.length}/${VK.length}`;
 const g=$('col');g.innerHTML='';VK.forEach(q=>{const o=S.own.includes(q),w=V[q],d=document.createElement('div');d.className='t'+(q===S.car?' s':'')+(o?'':' lk');d.style.borderColor=RC[w.r];
 d.innerHTML=o?`<img src="${thumb(q)}" alt="">${w.n}`:'<div class="q">?</div>???';if(o)d.onclick=()=>{S.car=q;save();rg()};g.appendChild(d)});
@@ -52,12 +55,13 @@ if(!WL.length){x.beginPath();x.arc(H,H,H-4,0,2*PI);x.fillStyle='#171c36';x.fill(
 SEG.forEach(s=>{const st=(s.a0-90)*PI/180,en=(s.a1-90)*PI/180;x.beginPath();x.moveTo(H,H);x.arc(H,H,H-4,st,en);x.closePath();x.fillStyle=RC[s.r];x.fill();x.lineWidth=3;x.strokeStyle='#000';x.stroke();
 if(s.a1-s.a0>=9){const mid=(s.a0+s.a1)/2*PI/180,lf=mid>PI,t=RN[s.r].toUpperCase();x.save();x.translate(H,H);x.rotate(mid-PI/2+(lf?PI:0));x.font='13px "Press Start 2P",monospace';x.textBaseline='middle';x.textAlign='center';x.lineJoin='round';x.lineWidth=5;x.strokeStyle='#000';x.fillStyle='#fff';const X=lf?-H*.6:H*.6;x.strokeText(t,X,0);x.fillText(t,X,0);x.restore()}});
 x.beginPath();x.arc(H,H,28,0,2*PI);x.fillStyle='#ffd60a';x.fill();x.lineWidth=4;x.strokeStyle='#000';x.stroke();rw()}
-function spin(){if(busy||popOn||!WL.length)return;const b=$('wb');
-if(S.money<PRICE){b.classList.add('sh');setTimeout(()=>b.classList.remove('sh'),300);return}
-busy=1;S.money-=PRICE;
-const w=WL.map(k=>[4,3,2,1][V[k].r]);let r=R()*w.reduce((a,b)=>a+b),k=WL[0];for(let i=0;i<WL.length;i++){r-=w[i];if(r<=0){k=WL[i];break}}
-S.own.push(k);S.car=k;save();rw();
-const sg=SEG.find(g=>g.r===V[k].r),t=sg.a0+(sg.a1-sg.a0)*(.1+R()*.8);rot+=1800+((((-t-rot)%360)+360)%360);
+async function spin(){if(busy||popOn||!WL.length)return;const b=$('wb'),no=()=>{b.classList.add('sh');setTimeout(()=>b.classList.remove('sh'),300)};
+if(S.money<PRICE)return no();
+busy=1;let k;/* an account draws on the server (the price and the prize are decided there), a guest locally */
+if(AU){try{const tk=await authToken();if(!tk)throw 0;const d=await api('/shop/spin',{idToken:tk});k=d.car;adopt(d.data)}catch(e){busy=0;return no()}}
+else{S.money-=PRICE;const w=WL.map(q=>[4,3,2,1][V[q].r]);let r=R()*w.reduce((a,c)=>a+c);k=WL[0];for(let i=0;i<WL.length;i++){r-=w[i];if(r<=0){k=WL[i];break}}S.own.push(k);S.car=k;save()}
+rw();
+const sg=SEG.find(g=>g.r===V[k].r)||SEG[0],t=sg.a0+(sg.a1-sg.a0)*(.1+R()*.8);rot+=1800+((((-t-rot)%360)+360)%360);
 $('wc').style.transform=`rotate(${rot}deg)`;setTimeout(()=>reveal(k),4400)}
 function reveal(k){const v=V[k];$('qc').style.setProperty('--rc',RC[v.r]);
 const q=$('qr');q.textContent=RN[v.r].toUpperCase();q.style.color=RC[v.r];q.className=v.r==3?'lg':'';
@@ -66,11 +70,11 @@ $('qs').innerHTML=stats(k);P2.set(k);popOn=1;$('qu').classList.add('on');
 prepW();$('qa').innerHTML='<svg class="ic"><use href="#i-retry"/></svg><span>$'+PRICE+'</span>';$('qa').style.display=WL.length?'':'none';$('qa').style.opacity=S.money<PRICE?.45:1}
 function closePop(){popOn=0;busy=0;$('qu').classList.remove('on');rw()}
 $('wb').onclick=spin;$('qo').onclick=closePop;$('qa').onclick=()=>{closePop();spin()};
-const menu=()=>{$('bs').textContent='★ '+S.best;setup();st='menu';show('m')},go=()=>{setup();st='play';show('')};
-$('play').onclick=()=>{if(st!=='menu')return;score=0;time=0;pv=5;pvi=0;hi=0;st='play';show('')};$('re').onclick=go;$('ho').onclick=menu;$('gar').onclick=()=>{initP();rg();show('g')};$('gw').onclick=()=>{prepW();show('w')};$('wx').onclick=()=>{if(!busy){rg();show('g')}};$('gx').onclick=menu;
+const menu=()=>{$('bs').textContent='★ '+S.best;setup();st='menu';miRender(1);show('m')},go=()=>{setup();runBegin();st='play';show('')};
+$('play').onclick=()=>{if(st!=='menu')return;score=0;time=0;pv=5;pvi=0;hi=0;runBegin();st='play';show('')};$('re').onclick=go;$('ho').onclick=menu;$('gar').onclick=()=>{initP();rg();show('g')};$('gw').onclick=()=>{prepW();show('w')};$('wx').onclick=()=>{if(!busy){rg();show('g')}};$('gx').onclick=menu;
 function setUI(){$('zr').value=S.zm;$('zv').textContent=S.zm+'%';$('v0').classList.toggle('s',S.view==='iso');$('v1').classList.toggle('s',S.view==='top')}
 function tgSet(){if(st==='play'){st='pause';shake=0;setUI();$('set').classList.add('on')}else if(st==='pause'){st='play';$('set').classList.remove('on')}document.activeElement&&document.activeElement.blur()}
-$('cog').onclick=tgSet;$('so').onclick=tgSet;$('sq').onclick=()=>{save();menu()};
+$('cog').onclick=tgSet;$('so').onclick=tgSet;$('sq').onclick=()=>{if(st==='pause')runEnd();save();menu()};
 $('zr').oninput=e=>{S.zm=+e.target.value;rs();setUI();save()};$('zr').onchange=()=>$('zr').blur();
 $('v0').onclick=()=>{S.view='iso';setUI();save();$('v0').blur()};$('v1').onclick=()=>{S.view='top';setUI();save();$('v1').blur()};
 /* E key and mobile car button: exit the vehicle; on foot, go steal the nearest car (or cancel) */

@@ -9,6 +9,9 @@ ALLOWED_ORIGINS = "https://remsdevstudio.github.io/copturbo/"
 # The Firebase Web API key is a secret, set it with:
 #   npx wrangler secret put FIREBASE_API_KEY
 
+# Optional secret: HMAC key of the signed run tokens (defaults to FIREBASE_API_KEY):
+#   npx wrangler secret put RUN_SECRET
+
 # KV namespace holding the players' progress (money, cars, best score).
 # Recent wrangler versions create it on deploy; otherwise run
 #   npx wrangler kv namespace create SAVES
