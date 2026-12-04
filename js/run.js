@@ -6,7 +6,8 @@ const pend=()=>AU&&!RE?RS.bi*5+RS.cr*50:0;
 /* bills and airdrop cash: a guest is paid right away, an account is paid by the server when the run ends */
 function earn(n,k,c){RS[k]+=c;if(!AU){S.money+=n;save()}}
 function runBegin(){RS=rsNew();RE=0;RMD=[0,0,0];RK='';
-RT=AU?(async()=>{try{const t=await authToken();if(!t)return'';RK=(await api('/run/start',{idToken:t})).token;return RK}catch(e){return''}})():null;miRender(1)}
+RT=AU?(async()=>{/* 3 attempts: a failed /run/start would mean the run is never paid */
+for(let n=0;n<3;n++){try{const t=await authToken();if(!t)return'';RK=(await api('/run/start',{idToken:t})).token;return RK}catch(e){if(e.message==='NOT_FOUND')break;await new Promise(r=>setTimeout(r,1000*(n+1)))}}return''})():null;miRender(1)}
 async function runEnd(){if(RE)return;RE=1;const s=Object.assign({sc:Math.floor(score)},RS),od=$('od'),pm=S.mi.slice();let gain=0,done=[0,0,0],ok=1;od.textContent='';
 if(AU){const tk=RT?await RT:'';ok=0;if(tk)for(let n=0;n<2&&!ok;n++){try{const t=await authToken();if(!t)break;const d=await api('/run/end',{idToken:t,token:tk,s});adopt(d.data);gain=d.gain|0;done=d.done||done;ok=1}catch(e){if(e.message==='RUN_INVALID')break;await new Promise(r=>setTimeout(r,1500))}}}
 else{S.best=Math.max(S.best,s.sc);const mi=S.mi.slice();gain=s.bi*5+s.cr*50;
