@@ -90,3 +90,11 @@ The files in `js/` are classic scripts that **share the same global scope**. The
 ## Leaderboard
 
 The 🏆 button on the home screen shows the 10 best scores and, below, the logged-in player's rank and best score. The worker keeps each player's name and best score as metadata on their save in KV (`/data/top` reads them all with a single `list`, cached 60 s). The public name is the Google name, otherwise the part of the email before the `@` (14 characters max). Players appear in the board after their next save.
+
+## Missions and anti-cheat
+
+- Three tasks are always active (two worth $50, one worth $100): crash points, cars stolen, enemy vehicles destroyed, score or bills collected, all within a single run. The task button (clipboard icon) in the menu, or in the pause screen, opens a popup with the description of each task (live progress bars during a run). A completed task pays at the end of the run and is replaced by another one. Tables: `MP` / `SL` / `MR` in `js/data.js` and `POOLS` / `SL` / `MR` in `worker/index.js` (keep them identical).
+- **Accounts**: progress is held by the worker. A run is opened with `/run/start` (signed token, one live run per player) and closed with `/run/end`: the worker clamps every counter to what is possible for the real elapsed time, pays bills, airdrop cash and missions, and updates the best score. Purchases go through `/shop/color` and `/shop/spin` (prices and the random draw are decided server-side). `/data/save` only stores the equipped car and color. Editing local variables therefore changes nothing on the account.
+- **Guests** keep the old local behaviour; their progress is set aside while logged in and restored on log out.
+- Limits live in `LIM`, `MT` and `crates()` at the top of the rules section of `worker/index.js`; the `fl` field of a save counts the runs that had to be clamped (visible in the KV dashboard).
+- Optional secret `RUN_SECRET` (`npx wrangler secret put RUN_SECRET`); without it the run tokens are signed with `FIREBASE_API_KEY`. Redeploy the worker after updating.

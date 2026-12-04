@@ -14,4 +14,4 @@ for(let i=0;i<ns;i++){F.push({o:P(sg,SM[i%5==0?2:i%3?0:1],x+(R()-.5)*2*r,y+.5+R(
 const SPL=new THREE.MeshBasicMaterial({color:0x9ad1ff});
 function splash(x,z,n){for(let i=0;i<n;i++){const o=PM(pg,SPL),a=R()*7,v=2+R()*5;o.position.set(x,0,z);F.push({o,vx:Math.cos(a)*v,vy:5+R()*6,vz:Math.sin(a)*v,l:.8+R()*.4})}}
 function shore(x,z){const cx=Math.floor(x/T),cz=Math.floor(z/T);let best=null,bd=1e9;for(let i=cx-12;i<=cx+12;i++)for(let j=cz-12;j<=cz+12;j++){if(bio(i,j)==3||solidC(i,j))continue;const d=Math.hypot(cl(x,i*T,i*T+T)-x,cl(z,j*T,j*T+T)-z);if(d<bd){bd=d;best=[cl(x,i*T+2,i*T+T-2),cl(z,j*T+2,j*T+T-2)]}}return best}
-function eject(c){c.ai=0;me=body('man',c.x,c.z,{a:c.a,l:.1,w:1,r:.5,m:.2,hp:20,sp:7,col:'#e63946'})}
+function eject(c){c.ai=0;c.pe=1;me=body('man',c.x,c.z,{a:c.a,l:.1,w:1,r:.5,m:.2,hp:20,sp:7,col:'#e63946'})}

@@ -9,7 +9,7 @@ async function api(p,b){let r;try{r=await fetch(AUTH_URL+p,{method:'POST',header
 let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||'UNKNOWN');return d}
 const asave=()=>{try{AU?localStorage.setItem('pr_auth',JSON.stringify(AU)):localStorage.removeItem('pr_auth')}catch(e){}};
 function setAU(d){const nm=AU&&AU.uid===d.uid?AU.name:'';AU={email:d.email,uid:d.uid,name:nm,idToken:d.idToken,refreshToken:d.refreshToken,exp:Date.now()+(+d.expiresIn||3600)*1000};asave();rl()}
-function logout(){if(sDirty)cflush();AU=null;asave();rl()}
+function logout(){if(sDirty)cflush();AU=null;asave();guestBack();rl()}
 /* valid Firebase ID token for the logged-in player (refreshed when it is about to expire), or null */
 async function authToken(){if(!AU)return null;if(Date.now()<AU.exp-60000)return AU.idToken;
 try{setAU(Object.assign({email:AU.email},await api('/auth/refresh',{refreshToken:AU.refreshToken})));return AU.idToken}catch(e){if(e.message!=='NETWORK')logout();return null}}
@@ -37,26 +37,19 @@ for(const i of['le','lp'])$(i).onkeydown=e=>{if(e.key==='Enter')submit()};
 $('ln').onkeydown=e=>{if(e.key==='Enter')saveName()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lg').classList.contains('on'))closeLg()});
 rl();
-/* ===== Cloud save: money, cars, colors and best score follow the account (worker routes /data/load and /data/save) ===== */
+/* ===== Cloud save: the account's progress lives on the worker (/data/load); /data/save only stores the equipped car and color ===== */
 let sTm=0,sBusy=0,sAgain=0,sDirty=0;
-const snap=()=>Object.assign(syncState(),{ts:S.ts||Date.now()}),idle=()=>(st==='menu'&&scr==='m')||st==='over';
+const snap=()=>({car:S.car,col:S.col}),idle=()=>(st==='menu'&&scr==='m')||st==='over';
 function idleDo(f,n=0){if(idle())f();else if(n<120)setTimeout(()=>idleDo(f,n+1),1000)}
-/* merge the cloud state c into the local state. full=0 (after a push): only never-decreasing fields (best, cars, colors), safe while playing.
-   full=1 (login / startup / tab back): also money, selected car and color; the most recent change wins, a first login keeps the best of both sides. */
-function cmerge(c,full,uid){c=c&&typeof c==='object'?c:{};const lts=+S.ts||0,cts=+c.ts||0;
-if(full&&S.sy&&S.sy!==uid)Object.assign(S,{money:0,best:0,own:['sedan'],car:'sedan',col:0,cols:[0],ts:0});/* progress of another account: do not mix it in */
-const same=S.sy===uid&&lts>0;
-S.best=Math.max(S.best|0,c.best|0);
-for(const k of Array.isArray(c.own)?c.own:[])if(V[k]&&!S.own.includes(k))S.own.push(k);
-for(const i of Array.isArray(c.cols)?c.cols:[])if(Number.isInteger(i)&&i>=0&&i<COLS.length&&!S.cols.includes(i))S.cols.push(i);
-if(full){if(!(same&&lts>cts)){S.money=same?(+c.money||0):Math.max(S.money|0,+c.money||0);if(V[c.car]&&S.own.includes(c.car))S.car=c.car;if(Number.isInteger(c.col)&&S.cols.includes(c.col))S.col=c.col}
-S.sy=uid;S.ts=same?Math.max(lts,cts):Date.now()}
-syncSig=JSON.stringify(syncState());persist();
-if(full){$('bs').textContent='★ '+S.best;cpush()}}
+/* the server is authoritative for money, cars, colors, best score and missions: the account's progress replaces the local one (nothing from the client is trusted) */
+function adopt(c){if(!c||typeof c!=='object')return;Object.assign(S,{money:c.money,best:c.best,own:c.own,car:c.car,col:c.col,cols:c.cols,mi:c.mi});fixS();syncSig=JSON.stringify(syncState());persist();$('bs').textContent='★ '+S.best;window.miRender&&miRender(1)}
+/* login / startup / tab back: adopt the account's progress; the guest progress is kept aside and comes back on log out */
+function cmerge(c,uid){if(!S.sy)try{localStorage.setItem('pr_g',JSON.stringify(syncState()))}catch(e){}adopt(c);S.sy=uid;persist()}
+function guestBack(){let g=null;try{g=JSON.parse(localStorage.getItem('pr_g')||'null')}catch(e){}Object.assign(S,{money:0,best:0,own:['sedan'],car:'sedan',col:0,cols:[0],mi:[0,1,0]},g&&typeof g==='object'?g:{});S.sy='';fixS();syncSig=JSON.stringify(syncState());persist();$('bs').textContent='★ '+S.best;window.miRender&&miRender(1)}
 function cpush(){sDirty=1;clearTimeout(sTm);sTm=setTimeout(cflush,1500)}
 async function cflush(){if(!AU)return;if(sBusy){sAgain=1;return}sBusy=1;const uid=AU.uid;
-try{const t=await authToken();if(!t)return;const d=await api('/data/save',{idToken:t,data:snap()});sDirty=0;cmerge(d.data,0,uid)}catch(e){}finally{sBusy=0;if(sAgain){sAgain=0;cpush()}}}
-async function cpull(){if(!AU)return;const uid=AU.uid;try{const t=await authToken();if(!t)return;const d=await api('/data/load',{idToken:t});if(AU&&AU.uid===uid&&typeof d.name==='string'&&d.name!==AU.name){AU.name=d.name;asave();rl()}idleDo(()=>{if(AU&&AU.uid===uid)cmerge(d.data,1,uid)})}catch(e){}}
+try{const t=await authToken();if(!t)return;const d=await api('/data/save',{idToken:t,data:snap()});sDirty=0}catch(e){}finally{sBusy=0;if(sAgain){sAgain=0;cpush()}}}
+async function cpull(){if(!AU)return;const uid=AU.uid;try{const t=await authToken();if(!t)return;const d=await api('/data/load',{idToken:t});if(AU&&AU.uid===uid&&typeof d.name==='string'&&d.name!==AU.name){AU.name=d.name;asave();rl()}idleDo(()=>{if(AU&&AU.uid===uid)cmerge(d.data,uid)})}catch(e){}}
 cloudHook=()=>{if(AU)cpush()};
 addEventListener('visibilitychange',()=>{if(document.hidden){if(AU&&sDirty&&AU.idToken&&Date.now()<AU.exp)fetch(AUTH_URL+'/data/save',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:AU.idToken,data:snap()})}).then(()=>{sDirty=0}).catch(()=>{})}
 else if(AU&&st!=='play'&&st!=='dying'&&st!=='pause')cpull()});

@@ -1,6 +1,6 @@
 /* Copturbo — Game setup, civilian and enemy spawning, police officers on foot */
 function setup(){for(const e of E)rmE(e);for(const b of B)sc.remove(b.o);for(const f of F)sc.remove(f.o);for(const b of BL)sc.remove(b.o);for(const c of CR)sc.remove(c.o,c.beam,c.mark);CR=[];fzT=shT=0;runB=1;supT=14;E=[];B=[];F=[];BL=[];score=0;time=0;pv=5;pvi=0;hi=0;
-const v=V[S.car];me=body('car',T/2,T/2,{sp:v.sp,hp:v.hp,w:v.w,l:v.l,m:v.m,col:COLS[S.col],st:S.car,ac:v.ac,tn:v.tn,bx:v.bx});for(let i=0;i<16;i++)spCiv(25,80);for(let i=0;i<3;i++)spBill();camp.set(me.x,0,me.z);sync(me.x,me.z,1e9)}
+const v=V[S.car];me=body('car',T/2,T/2,{sp:v.sp,hp:v.hp,w:v.w,l:v.l,m:v.m,col:COLS[S.col],st:S.car,ac:v.ac,tn:v.tn,bx:v.bx});me.pe=1;for(let i=0;i<16;i++)spCiv(25,80);for(let i=0;i<3;i++)spBill();camp.set(me.x,0,me.z);sync(me.x,me.z,1e9)}
 function spCiv(d0,d1){for(let t=0;t<8;t++){const an=R()*7,d=d0+R()*(d1-d0),rx=me.x+Math.cos(an)*d,rz=me.z+Math.sin(an)*d,hz=R()<.5,dir=R()<.5?1:-1,pk=R()<.5,ln=pk?(dir>0?.88:.12):(dir>0?.7:.3);let x,z,a;
 if(hz){z=Math.round(rz/(6*T))*6*T+ln*T;x=rx;a=dir>0?0:PI}else{x=Math.round(rx/(6*T))*6*T+ln*T;z=rz;a=dir>0?PI/2:-PI/2}
 if(nogo(x,z)||E.some(e=>Math.hypot(e.x-x,e.z-z)<6)||Math.hypot(x-me.x,z-me.z)<d0)continue;const vk=pickV(),vv=V[vk],c=body('civ',x,z,{a,sp:vv.sp*.9,hp:vv.hp*.5,w:vv.w,l:vv.l,m:vv.m,ac:vv.ac,tn:vv.tn,bx:vv.bx,st:vk,col:COLS[Math.floor(R()*8)],ai:pk?'park':'drive',a0:a,cr:9+R()*5});if(!pk){c.vx=Math.cos(a)*c.cr;c.vz=Math.sin(a)*c.cr}return}}

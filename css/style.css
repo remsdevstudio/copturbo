@@ -209,3 +209,24 @@ body.touch #hp,body.touch #ox{width:clamp(72px,24vw,200px)}
 body.touch #pv{white-space:nowrap}
 body.touch #pv b{width:14px;height:14px;margin-right:5px;box-shadow:inset -3px -3px #991b1b,0 0 0 2px #000}
 body.touch #pv .x{box-shadow:inset -3px -3px #1f2937,0 0 0 2px #000}
+
+/* ===== Missions panel (HUD top right during a run; in the menu under the best score) and run result on the game over screen ===== */
+#mi{position:fixed;right:20px;top:72px;display:none;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+.mi{font:400 11px var(--f)}
+.mi b{display:block;padding:6px 8px;background:#000a;box-shadow:0 0 0 3px #000;font-weight:400;white-space:nowrap}
+.mi b.k{color:#4ade80}.mi i{font-style:normal;color:#ffd60a}.mi b.k i{color:#4ade80}
+#od{min-height:1.2em;font:400 clamp(14px,3.5vw,22px) var(--f);color:#4ade80;text-shadow:3px 3px 0 #000}
+
+/* ===== Tasks popup ===== */
+#tk{background:rgba(5,7,16,.6)}
+#tkc{display:flex;flex-direction:column;gap:14px;background:#1b1f2e;padding:22px;margin:auto;width:min(92vw,480px);box-shadow:0 0 0 4px #000,0 0 0 8px #fff,12px 12px 0 8px #0008}
+#tkh{display:flex;align-items:center;justify-content:space-between}#tkh h2{margin:0;display:flex;align-items:center}
+#tkx{min-width:0;height:46px;font-size:16px;padding:0 14px}
+#tkl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#tkc li{display:flex;align-items:center;gap:12px;padding:12px;font-size:11px;line-height:1.5;background:#252b45;box-shadow:inset -3px -3px #171c33}
+#tkc li i{flex:none;width:32px;font-style:normal;font-size:22px;text-align:center}
+#tkc li span{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+#tkc li b{flex:none;font-weight:400;color:#ffd60a}
+#tkc li.k{outline:3px solid #4ade80}#tkc li.k b{color:#4ade80}
+#tkc u{display:block;height:8px;background:#10142a;box-shadow:0 0 0 2px #000;text-decoration:none}#tkc s{display:block;height:100%;background:#4ade80}
+#tkb .ic,#tkh .ic{width:48px;height:48px}#tkp .ic{width:40px;height:40px}#tkp{min-width:0;height:64px;padding:0 14px}

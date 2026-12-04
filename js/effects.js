@@ -12,7 +12,7 @@ function smoke(e,dt){if(e.k==='man'||e.dead||e.sk)return;const f=e.hp/e.mx;if(f>
 while(e.sm>=1&&F.length<260){e.sm--;const o=PM(sg,SM[f<.4?1:0]),c=Math.cos(e.a),s=Math.sin(e.a);o.position.set(e.x+c*e.l*.3+R()-.5,e.fly?(e.alt||9):1.2,e.z+s*e.l*.3+R()-.5);o.scale.setScalar(.6+(.7-f)*1.5);F.push({o,vx:e.vx*.3+R()-.5,vy:2+R()*2,vz:e.vz*.3+R()-.5,l:1.2,sm:1});
 if(f<.2&&R()<.5){const q=PM(sg,SM[2]);q.position.copy(o.position);q.scale.setScalar(.5);F.push({o:q,vx:0,vy:3,vz:0,l:.5,sm:1})}}
 if(e.sm>=1)e.sm=0}
-function die(e){e.dead=1;rmE(e);boom(e.x,e.z,e.fly?30:e.of?8:22,e.fly?e.alt||9:1,e.col);if(e.en||e.of)score+=e.pt;
+function die(e){e.dead=1;rmE(e);boom(e.x,e.z,e.fly?30:e.of?8:22,e.fly?e.alt||9:1,e.col);if(e.en||e.of){score+=e.pt;if(!dm){RS.kp+=e.pt;RS.kl++}}
 if(e.bx)blast(e);if(e===me)bigBoom(e)}
 const DM=['#bdb8aa','#c9a86a'].map(c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.75,depthWrite:false}));
 function dust(e,dt){if(e.k==='man'||e.fly||e.sk||e.dead||!me)return;const sp=Math.hypot(e.vx,e.vz);if(sp<14||Math.abs(e.x-me.x)>50||Math.abs(e.z-me.z)>50)return;
@@ -34,7 +34,7 @@ if(f.db)o.scale.setScalar(f.s0*cl((1-p)/.25,0,1));
 else{const u=cl((p-.55)/.45,0,1);o.scale.setScalar(f.s0*(.5+.9*Math.sqrt(Math.min(1,p/.45)))*(1-u*u));const n=FBC.length-1;o.c.copy(FBC[Math.round(cl(p*f.cm+(f.o0||0),0,1)*n)])}}
 /* score for ramming another vehicle: proportional to the impact force (relative speed x reduced mass, f). Only the player's collisions count,
    with a short cooldown per vehicle so a sustained contact is not counted every frame */
-function collPts(a,b,f){if(!(f>2)||dm||!me||me.dead||me.k==='man'||(a!==me&&b!==me))return;const o=a===me?b:a;if(o.k==='man'||time-(o.cp||-9)<.3)return;o.cp=time;const p=Math.min(150,Math.round((f-2)*2));if(p<1)return;score+=p;$('sc').animate([{transform:'scale(1.35)',color:'#ffd60a'},{transform:'scale(1)',color:'#fff'}],{duration:250});if(p>=30)toast('+'+p+' CRASH','#ffd60a')}
+function collPts(a,b,f){if(!(f>2)||dm||!me||me.dead||me.k==='man'||(a!==me&&b!==me))return;const o=a===me?b:a;if(o.k==='man'||time-(o.cp||-9)<.3)return;o.cp=time;const p=Math.min(150,Math.round((f-2)*2));if(p<1)return;score+=p;RS.cp+=p;$('sc').animate([{transform:'scale(1.35)',color:'#ffd60a'},{transform:'scale(1)',color:'#fff'}],{duration:250});if(p>=30)toast('+'+p+' CRASH','#ffd60a')}
 /* collision sparks: small bright voxels thrown out of the contact point, bouncing on the ground (im = impact speed) */
 const SPM=['#ffffff','#fff1a8','#ffc926','#ff7b00'].map(c=>new THREE.MeshBasicMaterial({color:c}));
 function sparks(x,z,im){if(F.length>600)return;const n=Math.min(16,Math.round(3+im*.9));for(let i=0;i<n;i++){const o=PM(pg,SPM[i%4]),a=R()*2*PI,s=3+R()*Math.min(12,im*.8);o.position.set(x,.5+R()*.6,z);o.scale.setScalar(1);F.push({o,vx:Math.cos(a)*s,vy:2+R()*5,vz:Math.sin(a)*s,l:.25+R()*.35,fb:1,db:1,dr:1.2,g:26,s0:.35+R()*.4})}}
@@ -42,7 +42,7 @@ let dyt=0;
 function fire(x,z,n){for(let i=0;i<n;i++){const o=PM(sg,SM[i%4?2:1]),a=R()*7,v=R()*4;o.position.set(x+Math.cos(a)*v*.3,1+R()*1.5,z+Math.sin(a)*v*.3);o.scale.setScalar(1.5+R()*2);F.push({o,vx:Math.cos(a)*v,vy:2+R()*5,vz:Math.sin(a)*v,l:1+R()*1.5,sm:1})}}
 function bigBoom(e){st='dying';dyt=0;shake=Math.max(shake,12);boom(e.x,e.z,80);fire(e.x,e.z,16)}
 function blast(e){shake=Math.max(shake,16);boom(e.x,e.z,100);fire(e.x,e.z,26);for(const o of E){if(o===e||o.dead||o.fly)continue;const dx=o.x-e.x,dz=o.z-e.z,d=Math.hypot(dx,dz);if(d<14){const f=1-d/14;dmg(o,f*160);o.vx+=dx/(d||1)*f*25/o.m;o.vz+=dz/(d||1)*f*25/o.m}}}
-function enter(c){me.dead=1;rmE(me);E=E.filter(x=>x!==me);me=c;me.ai=0;me.en=0;me.hc=0}
+function enter(c){if(!c.pe){c.pe=1;if(!dm)RS.stl++}me.dead=1;rmE(me);E=E.filter(x=>x!==me);me=c;me.ai=0;me.en=0;me.hc=0}
 const DOTS=[...Array(40)].map(()=>{const o=new THREE.Mesh(CB,new THREE.MeshBasicMaterial({color:0xffffff}));o.scale.setScalar(.28);o.visible=false;sc.add(o);return o});
 function fade(dt){if(!me)return;const px=me.x,pz=me.z,py=1,mg=3.5,tp=S.view==='top';for(const g of cells.values()){const b=g.userData.b;if(!b)continue;
 const lo=Math.max(b.x0-mg-px,b.z0-mg-pz,-py),hi=Math.min(b.x1+mg-px,b.z1+mg-pz,b.H-py),mt=b.mat;mt.opacity+=((!tp&&hi>Math.max(lo,0)?.12:1)-mt.opacity)*Math.min(1,dt*8);const tr=mt.opacity<.99;mt.transparent=tr;mt.depthWrite=!tr}}
