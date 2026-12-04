@@ -32,7 +32,7 @@ if(!c.land){c.o.position.y-=7*dt;if(c.o.position.y<=.8){c.o.position.y=.8;c.land
 else{c.t-=dt;c.o.visible=c.t>6||Math.floor(time*8)%2===0;c.o.rotation.y+=dt*.8;if(!me.dead&&Math.hypot(me.x-c.x,me.z-c.z)<me.r+2){bonus(c);c.t=0}}
 if(Math.hypot(me.x-c.x,me.z-c.z)>170)c.t=0;if(c.t<=0)sc.remove(c.o,c.beam,c.mark)}
 CR=CR.filter(c=>c.t>0)}
-function cash(n){S.money+=n;save();$('mo').animate([{transform:'scale(1.4)',color:'#4ade80'},{transform:'scale(1)',color:'#fff'}],{duration:250})}
+function cash(n){earn(n,'cr',1);$('mo').animate([{transform:'scale(1.4)',color:'#4ade80'},{transform:'scale(1)',color:'#fff'}],{duration:250})}
 function bonus(c){pop(c.x,c.z,GLD);const mn=me.k==='man',o=['cash','run','frz','shd'];if(!mn)o.push('spd','sol');if(!me.sw)o.push('veh');let k=o[Math.floor(R()*o.length)];
 if(k==='run'&&runB>=1.5||k==='spd'&&(me.bs||0)>=2||k==='sol'&&(me.bh||0)>=2)k='cash';
 if(k==='cash'){cash(50);toast('💵 +50 $','#4ade80')}
@@ -41,4 +41,4 @@ else if(k==='spd'){me.bs=(me.bs||0)+1;me.sp*=1.25;toast('⚡ VEHICLE SPEED +25%'
 else if(k==='sol'){me.bh=(me.bh||0)+1;me.mx0=me.mx0||me.mx;const a=me.mx0*.5;me.mx+=a;me.hp+=a;toast('🔧 DURABILITY +50%','#fde047')}
 else if(k==='frz'){fzT=10;toast('❄ POLICE FROZEN 10 s','#9be7ff')}
 else if(k==='shd'){shT=20;toast('🛡 SHIELD 20 s','#4cc9ff')}
-else{const vk=VKS[Math.floor(R()*VKS.length)],v=V[vk],n=body('car',me.x,me.z,{a:me.a,sp:v.sp,hp:v.hp,w:v.w,l:v.l,m:v.m,col:COLS[Math.floor(R()*8)],st:vk,ac:v.ac,tn:v.tn,bx:v.bx});if(!mn){n.vx=me.vx;n.vz=me.vz}enter(n);toast('🚗 RANDOM VEHICLE','#fde047')}}
+else{const vk=VKS[Math.floor(R()*VKS.length)],v=V[vk],n=body('car',me.x,me.z,{a:me.a,sp:v.sp,hp:v.hp,w:v.w,l:v.l,m:v.m,col:COLS[Math.floor(R()*8)],st:vk,ac:v.ac,tn:v.tn,bx:v.bx});if(!mn){n.vx=me.vx;n.vz=me.vz}n.pe=1;enter(n);toast('🚗 RANDOM VEHICLE','#fde047')}}
